@@ -128,16 +128,3 @@ video {
     transition-duration: 0.01ms !important;
   }
 }
-
-/* --- 아직 새 디자인으로 옮기지 않은 화면을 위한 연결 (D4에서 style.css와 함께 삭제) --- */
-:root {
-  --bg: var(--point);
-  --card: var(--surface);
-  --text: var(--ink);
-  --muted: var(--ink-2);
-}
-
-body {
-  font-family: var(--font);
-  background: var(--point);
-}

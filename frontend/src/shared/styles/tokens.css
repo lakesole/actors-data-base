@@ -11,19 +11,19 @@
   --surface-dark-hover: #3a3a3c;
 
   --ink: #1d1d1f;            /* 제목, 본문 */
-  --ink-2: #6e6e73;          /* 보조 텍스트 (#F5F5F7 위에서도 대비 약 4.6:1) */
-  --ink-3: #aeaeb2;          /* 플레이스홀더, 비활성. 흰 배경에서만, 본문에는 쓰지 않는다 */
+  --ink-2: #68686d;          /* 보조 텍스트. 흰 5.5 / #F5F5F7 5.1 / hover 4.7 :1 */
+  --ink-3: #86868b;          /* 플레이스홀더, 비활성 (흰 3.6:1). 본문에는 쓰지 않는다 */
   --ink-on-dark: #ffffff;
   --ink-on-dark-2: rgba(255, 255, 255, 0.62);
 
   --line: #e5e5ea;
   --line-strong: #d2d2d7;
 
-  --danger: #d93a3a;
+  --danger: #c62f2f;         /* 흰 5.5 / 연빨강 4.8 :1 */
   --danger-soft: #fdeeee;
-  --status-on: #1f8a4c;      /* 활동중, 출석 */
-  --status-warn: #b26a00;    /* 지각, 보강 */
-  --status-off: #6e6e73;     /* 계약만료, 미체크 */
+  --status-on: #1a7a43;      /* 활동중, 출석. #F5F5F7 위 4.9:1 */
+  --status-warn: #9a5b00;    /* 지각, 보강. #F5F5F7 위 5.0:1 */
+  --status-off: #68686d;     /* 계약만료, 미체크 */
 
   /* 라운드 */
   --r-card: 28px;
