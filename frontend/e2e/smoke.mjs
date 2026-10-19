@@ -71,7 +71,7 @@ async function login(page, username, password) {
   await field(page, "비밀번호").fill(password);
   await page.getByRole("button", { name: "로그인" }).click();
   await page.waitForURL(`${BASE}/`);
-  await page.getByText(`(${username === "admin" ? "admin" : ""}`).first().waitFor({ timeout: 3000 }).catch(() => {});
+  await page.getByRole("button", { name: /메뉴$/ }).waitFor();
 }
 
 const admin = await newPage("admin");
@@ -98,7 +98,7 @@ await check("admin 로그인 후 원래 가려던 화면(next)으로 이동", as
   await field(admin, "비밀번호").fill("1234");
   await admin.getByRole("button", { name: "로그인" }).click();
   await admin.waitForURL(`${BASE}/attendance`);
-  await admin.getByText("최고관리자 (admin)").waitFor();
+  await admin.getByRole("button", { name: "최고관리자 메뉴" }).waitFor();
 });
 
 await check("계정 생성 (staff, teacher)", async () => {
@@ -276,6 +276,7 @@ await check("teacher: 비밀번호 변경", async () => {
 });
 
 await check("로그아웃", async () => {
+  await teacher.getByRole("button", { name: /메뉴$/ }).click();
   await teacher.getByRole("button", { name: "로그아웃" }).click();
   await teacher.getByText("보기 전용").waitFor();
 });

@@ -1,0 +1,251 @@
+.shell {
+  min-height: 100vh;
+}
+
+/* 상단바 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: auto minmax(320px, 1fr) auto auto;
+  grid-template-areas: "brand search nav user";
+  align-items: center;
+  gap: var(--s-4);
+  max-width: var(--content-max);
+  min-height: var(--topbar-h);
+  margin: 0 auto;
+  padding: var(--s-2) var(--s-6);
+}
+
+.brand {
+  grid-area: brand;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  white-space: nowrap;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--surface-dark);
+  color: var(--ink-on-dark);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.brandName {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+}
+
+.brandSub {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* 검색: 회색 알약 하나에 입력칸 세 개 */
+.search {
+  grid-area: search;
+  display: flex;
+  align-items: center;
+  max-width: 760px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px 0 var(--s-2);
+  background: var(--point);
+  border-radius: var(--r-pill);
+}
+
+.searchInput.searchInput {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  box-shadow: none;
+}
+
+.searchInput.searchInput:focus {
+  box-shadow: none;
+}
+
+.aiInput.aiInput {
+  flex-grow: 1.6;
+}
+
+.divider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 18px;
+  background: var(--line-strong);
+}
+
+.searchButton {
+  flex-shrink: 0;
+  margin-left: var(--s-1);
+}
+
+/* 메뉴 */
+.nav {
+  grid-area: nav;
+  display: flex;
+  gap: 2px;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-pill);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.navLink:hover {
+  color: var(--ink);
+}
+
+.navActive {
+  color: var(--ink);
+  background: var(--point);
+}
+
+/* 사용자 */
+.user {
+  grid-area: user;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+
+.userButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 0 var(--s-3) 0 4px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--point);
+  cursor: pointer;
+}
+
+.userButton:hover {
+  background: var(--point-hover);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-dark);
+  color: var(--ink-on-dark);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.userName {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.viewOnly {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* 본문 */
+.main {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--s-6);
+}
+
+/* 태블릿: 검색을 두 번째 줄로 */
+@media (max-width: 1180px) {
+  .inner {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "brand nav user"
+      "search search search";
+    padding: var(--s-2) var(--s-5) var(--s-3);
+  }
+
+  .nav {
+    justify-content: center;
+  }
+
+  .search {
+    max-width: none;
+  }
+
+  .main {
+    padding: var(--s-5);
+  }
+}
+
+/* 휴대폰: 메뉴는 가로 스크롤, 검색은 AI 칸만 */
+@media (max-width: 640px) {
+  .inner {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "brand user"
+      "nav nav"
+      "search search";
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-4) var(--s-3);
+  }
+
+  .brandSub,
+  .userName {
+    display: none;
+  }
+
+  .userButton {
+    padding-right: 4px;
+  }
+
+  .nav {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .search .searchInput:not(.aiInput),
+  .search .divider {
+    display: none;
+  }
+
+  .main {
+    padding: var(--s-4);
+  }
+}
