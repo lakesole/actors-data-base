@@ -64,6 +64,16 @@ async function newPage(label) {
 }
 
 // 새 디자인은 라벨과 입력칸이 연결되어 있다(getByLabel). 아직 안 바꾼 화면은 .field 안의 라벨로 찾는다.
+/** 입력칸 값이 기대값이 될 때까지 기다린다 (저장 후 다시 불러오는 동안의 타이밍 차이 대응) */
+async function waitForValue(locator, expected, message, timeout = 5000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    if ((await locator.inputValue().catch(() => null)) === expected) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(message);
+}
+
 const field = (page, label) =>
   page.getByLabel(label, { exact: true })
     .or(page.locator(".field", { has: page.locator(`label:text-is("${label}")`) }).locator("input, select, textarea"))
@@ -143,7 +153,7 @@ await check("배우 등록 (사진, 계약일 → 만료일 자동 계산)", asy
   const end = await field(admin, "계약 만료일").inputValue();
   if (end !== "2025-02-28") throw new Error(`만료일 자동 계산 ${end}`);
   if ((await field(admin, "전화번호 뒤 4자리").inputValue()) !== "9876") throw new Error("전화번호 숫자만");
-  await admin.locator(".u", { hasText: "프로필 사진" }).locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: pngBytes() });
+  await admin.getByLabel("프로필 사진", { exact: true }).setInputFiles({ name: "p.png", mimeType: "image/png", buffer: pngBytes() });
   await admin.getByRole("button", { name: "저장" }).click();
   await admin.waitForURL(/\/actors\/\d+$/);
   await admin.getByTestId("actor-detail-name").filter({ hasText: "E2E배우" }).waitFor();
@@ -241,9 +251,8 @@ await check("출결: 번호 자동판별 + 피드백 저장 → 수업일지 기
   await row.getByPlaceholder(/발성 좋음/).fill("집중도 좋음");
   await admin.getByRole("button", { name: "출결 저장" }).click();
   await admin.getByText("출결이 저장되었습니다.").waitFor();
-  await admin.waitForLoadState("networkidle");
-  if ((await row.getByPlaceholder("1234").inputValue()) !== "9876") throw new Error("저장 후 입력 번호가 비어 있음");
-  if ((await row.locator("select").inputValue()) !== "출석") throw new Error("자동 출석 처리 안 됨");
+  await waitForValue(row.locator("select"), "출석", "자동 출석 처리 안 됨");
+  await waitForValue(row.getByPlaceholder("1234"), "9876", "저장 후 입력 번호가 비어 있음");
   await admin.screenshot({ path: SHOTS + "attendance.png", fullPage: true });
   await admin.goto(`${actorUrl}?tab=classlog`);
   await admin.getByText("[E2E연기반] 집중도 좋음").waitFor();

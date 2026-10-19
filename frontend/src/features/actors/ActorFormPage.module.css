@@ -1,0 +1,108 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.page > :first-child {
+  margin-bottom: 0;
+}
+
+.divider {
+  height: 1px;
+  margin: var(--s-5) 0;
+  background: var(--line);
+}
+
+/* 파일 드롭 영역 */
+.drops {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  min-height: 150px;
+  padding: var(--s-5) var(--s-4);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-panel);
+  background: var(--point);
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.drop:hover,
+.dropOver {
+  border-color: var(--ink);
+  background: var(--point-hover);
+}
+
+.drop:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.dropFilled {
+  border-style: solid;
+  border-color: var(--ink);
+}
+
+.dropIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: var(--s-1);
+  border-radius: 50%;
+  background: var(--surface-dark);
+  color: var(--ink-on-dark);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.dropLabel {
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+
+.dropHint {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  word-break: keep-all;
+}
+
+/* 저장 버튼: 화면 아래에 붙는다 */
+.actions {
+  position: sticky;
+  bottom: var(--s-4);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-card);
+}
+
+@media (max-width: 768px) {
+  .drops {
+    grid-template-columns: 1fr;
+  }
+
+  .drop {
+    min-height: 110px;
+  }
+}
