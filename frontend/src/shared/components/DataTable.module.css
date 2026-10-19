@@ -1,0 +1,65 @@
+.wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--r-panel);
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+.table th {
+  padding: var(--s-3) var(--s-4);
+  text-align: left;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--point);
+  white-space: nowrap;
+}
+
+.table th:first-child {
+  border-radius: var(--r-control) 0 0 var(--r-control);
+}
+
+.table th:last-child {
+  border-radius: 0 var(--r-control) var(--r-control) 0;
+}
+
+.table td {
+  padding: var(--s-3) var(--s-4);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr {
+  transition: background 0.12s ease;
+}
+
+.table tbody tr:hover td {
+  background: var(--point);
+}
+
+/* 행 전체를 눌러 이동하는 표 */
+.clickable tbody tr {
+  cursor: pointer;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.nowrap {
+  white-space: nowrap;
+}

@@ -117,7 +117,7 @@
 ### 진행 현황
 - [x] D0. 준비
 - [x] D1. 토큰과 기반 스타일
-- [ ] D2. 카드와 공용 컴포넌트
+- [x] D2. 카드와 공용 컴포넌트
 - [ ] D3. 화면별 적용
   - [ ] 공통 상단바
   - [ ] 로그인 / 비밀번호 변경
@@ -144,16 +144,17 @@
 
 ### D2. 카드와 공용 컴포넌트
 `shared/components/`에 CSS Module과 함께 만든다.
-- [ ] `Card`, `Panel`, `WidgetCard`
-- [ ] `Button` (variant: ink / soft / ghost / danger, size: sm / md, `badge` prop)
-- [ ] `Badge`, `StatusDot`
-- [ ] `SegmentedTabs`
-- [ ] `Field`: 라벨 + input/select/textarea. 라벨과 입력칸을 `htmlFor`로 연결한다 (E2E와 접근성).
-- [ ] `DataTable`
-- [ ] `Pagination`: 알약형 숫자 버튼
-- [ ] `Message`: 카드 위쪽 알림. 성공은 잠시 뒤 사라지고 에러는 남는다.
-- [ ] `ConfirmDialog`: `window.confirm`을 대체한다 (삭제 확인). E2E의 dialog 처리도 함께 바꾼다.
-- [ ] **완료 조건**: 개발 모드 전용 미리보기 화면(`/dev/ui`)에서 모든 컴포넌트와 variant를 한눈에 볼 수 있다.
+- [x] `Card`, `Panel`, `WidgetCard`
+- [x] `Button` (variant: ink / soft / ghost / danger, size: sm / md, `badge` prop)
+- [x] `Badge`, `StatusDot`
+- [x] `SegmentedTabs`
+- [x] `Field`: 라벨 + input/select/textarea. 라벨과 입력칸을 `htmlFor`로 연결한다 (E2E와 접근성).
+- [x] `DataTable`
+- [x] (추가) `Popover`: 필터, 정렬, 사용자 메뉴용. `PageHeader`: 화면 제목. `EmptyState`: 빈 목록 안내
+- [x] `Pagination`: 알약형 숫자 버튼
+- [x] `Message`: 카드 위쪽 알림. 성공은 잠시 뒤 사라지고 에러는 남는다.
+- [x] `ConfirmDialog`: `window.confirm`을 대체한다 (삭제 확인). E2E의 dialog 처리도 함께 바꾼다.
+- [x] **완료 조건**: 개발 모드 전용 미리보기 화면(`/dev/ui`)에서 모든 컴포넌트와 variant를 한눈에 볼 수 있다.
 
 ### D3. 화면별 적용
 순서대로 하나씩 바꾸고, 끝날 때마다 E2E 통과 → 기준선과 스크린샷 비교 → 커밋. 그 화면에서 쓰던 `style.css` 부분은 그때 지운다.

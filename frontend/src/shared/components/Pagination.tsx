@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import styles from "./Pagination.module.css";
 
 type Props = {
   page: number;
@@ -9,7 +10,7 @@ type Props = {
 
 const BLOCK_SIZE = 10;
 
-/** 10페이지 단위 블록 페이지네이션 (« ← 1 2 ... 10 → ») */
+/** 10페이지 단위 블록 페이지네이션. 알약형 숫자 버튼 */
 export function Pagination({ page, totalPages, hrefFor }: Props) {
   if (totalPages <= 1) return null;
 
@@ -17,26 +18,26 @@ export function Pagination({ page, totalPages, hrefFor }: Props) {
   const end = Math.min(start + BLOCK_SIZE - 1, totalPages);
   const pages = Array.from({ length: end - start + 1 }, (_, i) => start + i);
 
-  const btn = (label: string, target: number, enabled: boolean) =>
+  const arrow = (label: string, ariaLabel: string, target: number, enabled: boolean) =>
     enabled ? (
-      <Link className="page-btn" to={hrefFor(target)}>{label}</Link>
+      <Link className={styles.item} to={hrefFor(target)} aria-label={ariaLabel}>{label}</Link>
     ) : (
-      <span className="page-btn disabled">{label}</span>
+      <span className={`${styles.item} ${styles.disabled}`} aria-hidden="true">{label}</span>
     );
 
   return (
-    <div className="pagination">
-      {btn("«", 1, page > 1)}
-      {btn("←", Math.max(1, start - 1), start > 1)}
+    <nav className={styles.pagination} aria-label="페이지">
+      {arrow("«", "첫 페이지", 1, page > 1)}
+      {arrow("‹", "이전 10페이지", Math.max(1, start - 1), start > 1)}
       {pages.map((p) =>
         p === page ? (
-          <span key={p} className="page-btn active">{p}</span>
+          <span key={p} className={`${styles.item} ${styles.active}`} aria-current="page">{p}</span>
         ) : (
-          <Link key={p} className="page-btn" to={hrefFor(p)}>{p}</Link>
+          <Link key={p} className={styles.item} to={hrefFor(p)}>{p}</Link>
         )
       )}
-      {btn("→", Math.min(totalPages, end + 1), end < totalPages)}
-      {btn("»", totalPages, page < totalPages)}
-    </div>
+      {arrow("›", "다음 10페이지", Math.min(totalPages, end + 1), end < totalPages)}
+      {arrow("»", "마지막 페이지", totalPages, page < totalPages)}
+    </nav>
   );
 }

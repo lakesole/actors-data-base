@@ -1,0 +1,138 @@
+/* 흰 카드 */
+.card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.md {
+  padding: var(--s-5);
+}
+
+.lg {
+  padding: var(--s-6);
+}
+
+@media (max-width: 768px) {
+  .lg {
+    padding: var(--s-4);
+  }
+  .md {
+    padding: var(--s-4);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+}
+
+.headings {
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.3;
+}
+
+/* 두 톤: 기본은 회색, <strong>만 검정 */
+.subtitle {
+  margin-top: var(--s-1);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.subtitle strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* 회색 패널 */
+.panel {
+  background: var(--point);
+  border-radius: var(--r-panel);
+  padding: var(--s-4);
+  min-width: 0;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+
+.panelTitle {
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+
+/* 검정 위젯 카드 */
+.widget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 148px;
+  padding: var(--s-7) var(--s-5) var(--s-4);
+  color: var(--ink-on-dark);
+  background: var(--surface-dark);
+  border-radius: var(--r-widget);
+}
+
+.widgetBadge {
+  position: absolute;
+  top: var(--s-4);
+  left: var(--s-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 var(--s-2);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-on-dark);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--r-pill);
+}
+
+.widgetValue {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+}
+
+.widgetLabel {
+  margin-top: var(--s-1);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.widgetHint {
+  font-size: var(--fs-tiny);
+  color: var(--ink-on-dark-2);
+}
+
+.empty {
+  padding: var(--s-6) var(--s-4);
+  text-align: center;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}

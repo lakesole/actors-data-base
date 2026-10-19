@@ -1,0 +1,44 @@
+.message {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-control);
+  font-size: 14px;
+  font-weight: 500;
+  animation: appear 0.18s ease-out;
+}
+
+.message::before {
+  content: "";
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.error {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.success {
+  color: var(--ink-on-dark);
+  background: var(--surface-dark);
+}
+
+.loading {
+  padding: var(--s-6) 0;
+  text-align: center;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

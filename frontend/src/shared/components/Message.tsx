@@ -1,27 +1,31 @@
+import { useEffect, useState } from "react";
+import styles from "./Message.module.css";
+
 type Props = {
   error?: string;
   success?: string;
 };
 
-/** 화면 상단 에러/성공 메시지 (관리자 화면에서 쓰던 스타일과 같다) */
+/** 성공은 잠시 뒤 사라지고, 에러는 남아 있는 알림 */
 export function Message({ error, success }: Props) {
+  const [visibleSuccess, setVisibleSuccess] = useState(success);
+
+  useEffect(() => {
+    setVisibleSuccess(success);
+    if (!success) return;
+    const timer = setTimeout(() => setVisibleSuccess(undefined), 3000);
+    return () => clearTimeout(timer);
+  }, [success]);
+
   if (error) {
-    return (
-      <div style={{ marginBottom: 16, padding: "12px 14px", borderRadius: 12, background: "#fff1f1", color: "#c62828" }}>
-        {error}
-      </div>
-    );
+    return <div className={`${styles.message} ${styles.error}`} role="alert">{error}</div>;
   }
-  if (success) {
-    return (
-      <div style={{ marginBottom: 16, padding: "12px 14px", borderRadius: 12, background: "#eef8ee", color: "#1d6b2f" }}>
-        {success}
-      </div>
-    );
+  if (visibleSuccess) {
+    return <div className={`${styles.message} ${styles.success}`} role="status">{visibleSuccess}</div>;
   }
   return null;
 }
 
 export function Loading() {
-  return <p className="muted">불러오는 중...</p>;
+  return <p className={styles.loading} role="status">불러오는 중...</p>;
 }

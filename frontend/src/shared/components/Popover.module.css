@@ -1,0 +1,92 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.pop {
+  position: absolute;
+  top: calc(100% + var(--s-2));
+  z-index: 40;
+  padding: var(--s-2);
+  background: var(--surface);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-pop);
+  animation: drop 0.14s ease-out;
+}
+
+.left {
+  left: 0;
+}
+
+.right {
+  right: 0;
+}
+
+.auto {
+  min-width: 180px;
+}
+
+.sm {
+  width: 220px;
+}
+
+.md {
+  width: min(340px, calc(100vw - 32px));
+}
+
+/* 메뉴 항목 */
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 38px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem:hover {
+  background: var(--point);
+}
+
+.menuItemActive {
+  font-weight: 700;
+}
+
+.menuItemActive::after {
+  content: "✓";
+  font-size: var(--fs-small);
+}
+
+.menuDivider {
+  height: 1px;
+  margin: var(--s-1) var(--s-2);
+  background: var(--line);
+}
+
+.menuHeader {
+  padding: var(--s-2) var(--s-3);
+  font-size: var(--fs-tiny);
+  color: var(--ink-2);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
