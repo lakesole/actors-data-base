@@ -1,0 +1,73 @@
+.tabBody {
+  margin-top: var(--s-1);
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+
+.formActions {
+  margin-top: var(--s-5);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* 펼친 관리 행: 표 hover 색을 쓰지 않는다 */
+.detailRow td,
+.detailRow:hover td {
+  padding-top: 0;
+  background: transparent;
+}
+
+.accountPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: var(--s-5);
+  align-items: start;
+}
+
+.actionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.actionTitle {
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.inline {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.inline select,
+.inline input {
+  min-height: 36px;
+  padding: 6px 12px;
+}
+
+@media (max-width: 1100px) {
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+
+  .accountPanel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .inline {
+    flex-wrap: wrap;
+  }
+}

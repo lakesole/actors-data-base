@@ -1,8 +1,13 @@
 import { useState, type FormEvent } from "react";
+import { Badge, StatusDot } from "../../shared/components/Badge";
+import { Button } from "../../shared/components/Button";
+import { Card, EmptyState, Panel } from "../../shared/components/Card";
+import { useConfirm } from "../../shared/components/ConfirmDialog";
 import { Loading, Message } from "../../shared/components/Message";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { actorsApi } from "../actors/api";
 import { teachersApi } from "./api";
+import styles from "./TeachersTab.module.css";
 import type { ActorBrief, Lesson, Teacher } from "./types";
 
 type Run = (action: () => Promise<unknown>) => Promise<boolean>;
@@ -30,24 +35,20 @@ export function TeachersTab() {
     <>
       <Message error={message.error || teachers.error || allActors.error} success={message.success} />
 
-      <div className="panel-card" style={{ padding: 20 }}>
-        <div className="panel-title" style={{ marginBottom: 16 }}>선생님 관리</div>
+      {teachers.loading && !teachers.data && <Loading />}
+      {teachers.data && teachers.data.length === 0 && <Card><EmptyState>등록된 teacher 계정이 없습니다.</EmptyState></Card>}
 
-        {teachers.loading && !teachers.data && <Loading />}
-        {teachers.data && teachers.data.length === 0 && <div className="muted">등록된 teacher 계정이 없습니다.</div>}
-
-        <div style={{ display: "grid", gap: 18 }}>
-          {(teachers.data ?? []).map((t) => (
-            <TeacherCard
-              key={t.id}
-              teacher={t}
-              open={openId === t.id}
-              onToggle={() => setOpenId(openId === t.id ? null : t.id)}
-              allActors={allActors.data ?? []}
-              run={run}
-            />
-          ))}
-        </div>
+      <div className={styles.list}>
+        {(teachers.data ?? []).map((t) => (
+          <TeacherCard
+            key={t.id}
+            teacher={t}
+            open={openId === t.id}
+            onToggle={() => setOpenId(openId === t.id ? null : t.id)}
+            allActors={allActors.data ?? []}
+            run={run}
+          />
+        ))}
       </div>
     </>
   );
@@ -70,55 +71,45 @@ function TeacherCard({ teacher, open, onToggle, allActors, run }: CardProps) {
   }
 
   return (
-    <div style={{ border: "1px solid #ececec", borderRadius: 16, padding: 18 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
-        <div>
-          <div style={{ fontSize: 20, fontWeight: 700 }}>{teacher.display_name}</div>
-          <div style={{ color: "#666", fontSize: 14, marginTop: 4 }}>
-            {teacher.username} · {teacher.is_active ? "활성" : "비활성"}
-          </div>
-          <div className="teacher-summary-line">
-            <span className="chip">teacher</span>
-            <span className="chip">수업 {teacher.lessons.length}개</span>
-            <span className="chip">전체 배정 배우 {teacher.assigned_actors.length}명</span>
-          </div>
-          <div style={{ marginTop: 10, color: "#666", fontSize: 14 }}>
-            현재 전체 배정 배우: <ActorChips actors={teacher.assigned_actors} />
-          </div>
-        </div>
-
-        <button type="button" className={`admin-summary-btn ${open ? "active" : ""}`} onClick={onToggle}>
-          {open ? "수업 관리 닫기" : "수업 관리 열기"}
-        </button>
+    <Card
+      padding="md"
+      title={teacher.display_name}
+      subtitle={<>{teacher.username} · <StatusDot tone={teacher.is_active ? "on" : "off"}>{teacher.is_active ? "활성" : "비활성"}</StatusDot></>}
+      actions={<Button variant={open ? "ink" : "soft"} size="sm" onClick={onToggle} aria-expanded={open}>{open ? "수업 관리 닫기" : "수업 관리 열기"}</Button>}
+    >
+      <div className={styles.summary}>
+        <Badge>수업 {teacher.lessons.length}개</Badge>
+        <Badge>전체 배정 배우 {teacher.assigned_actors.length}명</Badge>
+      </div>
+      <div className={styles.assigned}>
+        <span className={styles.assignedLabel}>배정 배우</span>
+        <ActorChips actors={teacher.assigned_actors} />
       </div>
 
       {open && (
-        <div style={{ marginTop: 18, marginBottom: 20 }}>
-          <div style={{ fontWeight: 600, marginBottom: 8 }}>수업 관리</div>
-
+        <div className={styles.manage}>
           {teacher.lessons.length > 0 ? (
-            <div style={{ display: "grid", gap: 12, marginBottom: 12 }}>
+            <div className={styles.lessons}>
               {teacher.lessons.map((l) => <LessonEditor key={l.id} lesson={l} allActors={allActors} run={run} />)}
             </div>
           ) : (
-            <div className="muted" style={{ marginBottom: 12 }}>등록된 수업이 없습니다.</div>
+            <EmptyState>등록된 수업이 없습니다.</EmptyState>
           )}
 
-          <form onSubmit={onAddLesson}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 10 }}>
-              <input type="text" placeholder="예: 카메라연기" required value={lesson.lesson_name} onChange={(e) => setLesson({ ...lesson, lesson_name: e.target.value })} />
-              <input type="text" placeholder="예: 화/목" value={lesson.lesson_days} onChange={(e) => setLesson({ ...lesson, lesson_days: e.target.value })} />
-              <button className="btn sm primary" type="submit">수업 추가</button>
-            </div>
+          <form className={styles.addLesson} onSubmit={onAddLesson}>
+            <input type="text" aria-label="수업 이름" placeholder="예: 카메라연기" required value={lesson.lesson_name} onChange={(e) => setLesson({ ...lesson, lesson_name: e.target.value })} />
+            <input type="text" aria-label="수업 요일" placeholder="예: 화/목" value={lesson.lesson_days} onChange={(e) => setLesson({ ...lesson, lesson_days: e.target.value })} />
+            <Button type="submit" variant="ink">수업 추가</Button>
           </form>
         </div>
       )}
-    </div>
+    </Card>
   );
 }
 
 /** 수업 하나: 삭제, 배우 검색 후 체크해서 배정 저장 */
 function LessonEditor({ lesson, allActors, run }: { lesson: Lesson; allActors: ActorBrief[]; run: Run }) {
+  const confirm = useConfirm();
   const [checked, setChecked] = useState<Set<number>>(() => new Set(lesson.actors.map((a) => a.id)));
   const [keyword, setKeyword] = useState("");
 
@@ -133,39 +124,25 @@ function LessonEditor({ lesson, allActors, run }: { lesson: Lesson; allActors: A
   }
 
   async function onDelete() {
-    if (!window.confirm("이 수업을 삭제할까요?")) return;
+    if (!(await confirm(`"${lesson.lesson_name}" 수업과 배우 배정이 함께 삭제됩니다.`, { title: "수업 삭제", confirmLabel: "삭제", danger: true }))) return;
     await run(() => teachersApi.deleteLesson(lesson.id));
   }
 
   return (
-    <div style={{ border: "1px solid #ececec", borderRadius: 14, padding: 14 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
-        <div>
-          <strong>{lesson.lesson_name}</strong>
-          {lesson.lesson_days && <span style={{ color: "#666" }}> · {lesson.lesson_days}</span>}
-          <span className="chip" style={{ marginLeft: 8 }}>배우 {lesson.actor_count}명</span>
-        </div>
-        <button className="btn sm danger" type="button" onClick={onDelete}>수업 삭제</button>
-      </div>
-
+    <Panel
+      title={<>{lesson.lesson_name}{lesson.lesson_days && <span className={styles.days}> · {lesson.lesson_days}</span>} <Badge tone="outline">배우 {lesson.actor_count}명</Badge></>}
+      actions={<Button variant="danger" size="sm" onClick={onDelete}>수업 삭제</Button>}
+    >
       <form onSubmit={(e) => { e.preventDefault(); run(() => teachersApi.setLessonActors(lesson.id, [...checked])); }}>
-        <input
-          type="text"
-          placeholder="이 수업 배우 검색..."
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          style={{ marginBottom: 10, width: "100%", padding: 8, border: "1px solid #ddd", borderRadius: 8 }}
-        />
+        <input type="search" aria-label={`${lesson.lesson_name} 배우 검색`} placeholder="이 수업 배우 검색..." value={keyword} onChange={(e) => setKeyword(e.target.value)} />
 
-        <div style={{ maxHeight: 280, overflow: "auto", border: "1px solid #ececec", borderRadius: 12, padding: 12, marginBottom: 12 }}>
+        <div className={styles.picker}>
           {matches.length === 0 ? (
-            <div style={{ padding: "18px 10px", textAlign: "center", color: "#888", fontSize: 14 }}>
-              {k ? "검색 결과가 없습니다." : "배우 이름을 검색하면 결과가 표시됩니다."}
-            </div>
+            <div className={styles.pickerEmpty}>{k ? "검색 결과가 없습니다." : "배우 이름을 검색하면 결과가 표시됩니다."}</div>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10 }}>
+            <div className={styles.pickerGrid}>
               {matches.map((a) => (
-                <label key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, border: "1px solid #eee", borderRadius: 10, padding: "10px 12px", cursor: "pointer" }}>
+                <label key={a.id} className={`${styles.pick} ${checked.has(a.id) ? styles.pickOn : ""}`}>
                   <input type="checkbox" checked={checked.has(a.id)} onChange={() => toggle(a.id)} />
                   <span>{a.name}</span>
                 </label>
@@ -174,25 +151,23 @@ function LessonEditor({ lesson, allActors, run }: { lesson: Lesson; allActors: A
           )}
         </div>
 
-        <div style={{ marginBottom: 10, color: "#666", fontSize: 14 }}>
-          현재 수업 배우: <ActorChips actors={lesson.actors} />
-        </div>
-
-        <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <button className="btn sm primary" type="submit">이 수업 배우 저장</button>
+        <div className={styles.lessonFoot}>
+          <div className={styles.assigned}>
+            <span className={styles.assignedLabel}>현재 수업 배우</span>
+            <ActorChips actors={lesson.actors} />
+          </div>
+          <Button type="submit" variant="ink" size="sm">이 수업 배우 저장</Button>
         </div>
       </form>
-    </div>
+    </Panel>
   );
 }
 
 function ActorChips({ actors }: { actors: ActorBrief[] }) {
-  if (actors.length === 0) return <>없음</>;
+  if (actors.length === 0) return <span className={styles.none}>없음</span>;
   return (
-    <>
-      {actors.map((a) => (
-        <span key={a.id} className="chip" style={{ marginRight: 6, marginBottom: 6 }}>{a.name}</span>
-      ))}
-    </>
+    <span className={styles.chips}>
+      {actors.map((a) => <Badge key={a.id}>{a.name}</Badge>)}
+    </span>
   );
 }

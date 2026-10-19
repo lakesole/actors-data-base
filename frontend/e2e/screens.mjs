@@ -68,7 +68,7 @@ await page.goto(`${BASE}/attendance`);
 await shoot(page, "08-attendance.png");
 await page.goto(`${BASE}/admin/users`);
 await shoot(page, "09-admin-accounts.png");
-await page.getByRole("button", { name: "선생님 관리" }).click();
+await page.getByRole("tab", { name: "선생님 관리" }).click();
 await shoot(page, "10-admin-teachers.png");
 await page.goto(`${BASE}/account/password`);
 await shoot(page, "11-password.png");

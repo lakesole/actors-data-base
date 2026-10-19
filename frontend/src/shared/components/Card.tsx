@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import styles from "./Card.module.css";
 
-type CardProps = HTMLAttributes<HTMLElement> & {
+type CardProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
   title?: ReactNode;
   /** 제목 아래 한 줄. 두 톤 문장은 <strong>으로 강조할 부분만 감싼다 */
   subtitle?: ReactNode;
@@ -29,7 +29,7 @@ export function Card({ title, subtitle, actions, padding = "lg", as: Tag = "sect
   );
 }
 
-type PanelProps = HTMLAttributes<HTMLDivElement> & { title?: ReactNode; actions?: ReactNode };
+type PanelProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & { title?: ReactNode; actions?: ReactNode };
 
 /** 회색 패널: 흰 카드 안의 구역 (#F5F5F7, radius 20) */
 export function Panel({ title, actions, className, children, ...rest }: PanelProps) {

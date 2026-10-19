@@ -191,7 +191,7 @@ await check("캐스팅 미팅 기록 추가 (여러 줄 입력)", async () => {
 
 await check("선생님 수업 추가와 배우 배정", async () => {
   await admin.goto(`${BASE}/admin/users`);
-  await admin.getByRole("button", { name: "선생님 관리" }).click();
+  await admin.getByRole("tab", { name: "선생님 관리" }).click();
   const card = admin; // teacher 계정이 하나뿐이라 화면 전체에서 찾는다
   await card.getByRole("button", { name: "수업 관리 열기" }).click();
   await card.getByPlaceholder("예: 카메라연기").fill("E2E연기반");
