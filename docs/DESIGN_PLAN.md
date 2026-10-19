@@ -115,8 +115,8 @@
 ## 5. 단계별 진행
 
 ### 진행 현황
-- [ ] D0. 준비
-- [ ] D1. 토큰과 기반 스타일
+- [x] D0. 준비
+- [x] D1. 토큰과 기반 스타일
 - [ ] D2. 카드와 공용 컴포넌트
 - [ ] D3. 화면별 적용
   - [ ] 공통 상단바
@@ -131,16 +131,16 @@
 - [ ] D5. 검증
 
 ### D0. 준비
-- [ ] 진행 중인 Phase 6 작업을 먼저 커밋한다 (디자인 변경과 섞지 않는다).
-- [ ] 현재 화면 스크린샷을 기준선으로 남긴다 (`e2e/shots/before/`). 목업 데이터(`scripts/seed_sample_data.py`)가 들어간 DB로 찍는다.
-- [ ] **완료 조건**: 화면별 기준 스크린샷이 있다.
+- [x] 진행 중인 Phase 6 작업을 먼저 커밋한다 (디자인 변경과 섞지 않는다).
+- [x] 현재 화면 스크린샷을 기준선으로 남긴다 (`e2e/shots/before/`). 목업 데이터(`scripts/seed_sample_data.py`)가 들어간 DB로 찍는다.
+- [x] **완료 조건**: 화면별 기준 스크린샷이 있다.
 
 ### D1. 토큰과 기반 스타일
-- [ ] `shared/styles/tokens.css`: 2장의 팔레트와 토큰을 변수로 정의한다.
-- [ ] `shared/styles/base.css`: reset, Pretendard, 페이지 배경 `--point` 무지, 본문 글자, 포커스 링(검정 2px + 흰 1px 간격).
-- [ ] Pretendard는 `pretendard` npm 패키지로 넣는다. 외부 CDN에 의존하지 않는다.
-- [ ] 기존 `style.css`의 변수(`--bg`, `--accent` 등)를 새 토큰으로 연결해서, 아직 안 바꾼 화면이 깨지지 않게 한다.
-- [ ] **완료 조건**: 배경색과 글꼴만 바뀌었고 E2E가 통과한다.
+- [x] `shared/styles/tokens.css`: 2장의 팔레트와 토큰을 변수로 정의한다.
+- [x] `shared/styles/base.css`: reset, Pretendard, 페이지 배경 `--point` 무지, 본문 글자, 포커스 링(검정 2px + 흰 1px 간격).
+- [x] Pretendard는 `pretendard` npm 패키지로 넣는다. 외부 CDN에 의존하지 않는다.
+- [x] 기존 `style.css`의 변수(`--bg`, `--accent` 등)를 새 토큰으로 연결해서, 아직 안 바꾼 화면이 깨지지 않게 한다.
+- [x] **완료 조건**: 배경색과 글꼴만 바뀌었고 E2E가 통과한다.
 
 ### D2. 카드와 공용 컴포넌트
 `shared/components/`에 CSS Module과 함께 만든다.
