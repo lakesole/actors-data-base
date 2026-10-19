@@ -1,0 +1,76 @@
+.pickerCard {
+  margin-bottom: var(--s-5);
+}
+
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(160px, 1fr) auto;
+  align-items: end;
+  gap: var(--s-3);
+}
+
+.pickerButton {
+  min-height: 44px;
+  background: var(--surface);
+}
+
+.widgets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+}
+
+.sub {
+  margin-top: 2px;
+  font-size: var(--fs-tiny);
+  color: var(--ink-2);
+}
+
+.phone {
+  display: inline-flex;
+  padding: 3px var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--point);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.inputCell {
+  width: 120px;
+}
+
+.statusCell {
+  width: 140px;
+}
+
+.inputCell input,
+.statusCell select {
+  min-height: 38px;
+  padding: 6px 10px;
+}
+
+td input[type="text"] {
+  min-height: 38px;
+  padding: 6px 12px;
+}
+
+.saveBar {
+  position: sticky;
+  bottom: var(--s-4);
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--s-4);
+}
+
+@media (max-width: 768px) {
+  .picker {
+    grid-template-columns: 1fr;
+  }
+
+  .widgets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+}
