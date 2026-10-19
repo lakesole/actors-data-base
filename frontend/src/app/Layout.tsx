@@ -50,6 +50,7 @@ export function Layout() {
 
   return (
     <div className={styles.shell}>
+      <a className={styles.skip} href="#main">본문으로 건너뛰기</a>
       <header className={styles.topbar}>
         <div className={styles.inner}>
           <Link className={styles.brand} to="/" aria-label="Damactors 배우 DB 처음으로">
@@ -116,7 +117,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main className={styles.main}>
+      <main id="main" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
     </div>

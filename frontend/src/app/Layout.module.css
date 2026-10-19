@@ -2,6 +2,25 @@
   min-height: 100vh;
 }
 
+/* 키보드 사용자용: Tab을 처음 누르면 나타난다 */
+.skip {
+  position: fixed;
+  top: var(--s-2);
+  left: var(--s-2);
+  z-index: 100;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-pill);
+  background: var(--surface-dark);
+  color: var(--ink-on-dark);
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
 /* 상단바 */
 .topbar {
   position: sticky;
@@ -184,6 +203,10 @@
 }
 
 /* 본문 */
+.main:focus {
+  outline: none;
+}
+
 .main {
   max-width: var(--content-max);
   margin: 0 auto;

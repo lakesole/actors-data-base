@@ -64,12 +64,22 @@ backend/.venv/bin/python scripts/migrate_uploads_to_media.py           # 미리�
 backend/.venv/bin/python scripts/migrate_uploads_to_media.py --apply   # 실행 (DB 자동 백업)
 ```
 
+## 디자인 시스템
+
+계획과 결정 사항은 [docs/DESIGN_PLAN.md](docs/DESIGN_PLAN.md)에 있다.
+
+- 색, 간격, 라운드, 글자: `frontend/src/shared/styles/tokens.css` (값을 직접 쓰지 않고 변수만 쓴다)
+- 공용 컴포넌트: `frontend/src/shared/components/` (Card, Panel, WidgetCard, Button, Field, DataTable, SegmentedTabs, Popover, ConfirmDialog …)
+- 미리보기: 개발 서버에서 http://localhost:5173/dev/ui
+- 스타일은 CSS Modules. 컴포넌트·화면 옆에 `*.module.css`를 둔다
+
 ## 테스트
 
 ```bash
 cd backend && .venv/bin/pytest          # API 특성 테스트 (임시 DB 사용)
 cd frontend && npm run build            # 타입 검사 + 빌드
 cd frontend && npm run e2e              # 브라우저 스모크 테스트 (e2e/smoke.mjs 상단의 준비 방법 참고)
+cd frontend && node e2e/screens.mjs after   # 화면별 스크린샷 (목업 데이터 DB로 띄운 뒤, e2e/shots/after/)
 ```
 
 ## Docker 배포
