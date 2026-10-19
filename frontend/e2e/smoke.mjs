@@ -146,9 +146,9 @@ await check("배우 등록 (사진, 계약일 → 만료일 자동 계산)", asy
   await admin.locator(".u", { hasText: "프로필 사진" }).locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: pngBytes() });
   await admin.getByRole("button", { name: "저장" }).click();
   await admin.waitForURL(/\/actors\/\d+$/);
-  await admin.locator(".detail-profile-name", { hasText: "E2E배우" }).waitFor();
+  await admin.getByTestId("actor-detail-name").filter({ hasText: "E2E배우" }).waitFor();
   await admin.getByText("2025-02-28").first().waitFor();
-  const src = await admin.locator(".detail-photo img").getAttribute("src");
+  const src = await admin.getByTestId("actor-photo").getAttribute("src");
   if (!src.startsWith("/media/uploads/")) throw new Error(`사진 경로 ${src}`);
   await admin.screenshot({ path: SHOTS + "actor-detail.png", fullPage: true });
 });
@@ -224,7 +224,7 @@ await check("배우정보 수정 후 상세로 복귀 (검색 조건 유지)", a
   await admin.getByRole("button", { name: "저장" }).click();
   await admin.waitForURL(/\/actors\/\d+\?q=E2E/);
   await admin.getByText("한예종").waitFor();
-  if ((await admin.locator(".detail-profile-chip", { hasText: "성별" }).innerText()).indexOf("여자") < 0) throw new Error("성별이 유지되지 않음");
+  if ((await admin.getByTestId("profile-gender").innerText()).indexOf("여자") < 0) throw new Error("성별이 유지되지 않음");
   await admin.getByRole("link", { name: "← 목록으로" }).click();
   await admin.waitForURL(`${BASE}/?q=E2E`);
 });
@@ -257,8 +257,9 @@ await check("teacher: 담당 배우만 보이고, 상세는 트레이닝 피드�
   const names = await teacher.getByTestId("actor-name").allInnerTexts();
   if (names.length !== 1) throw new Error(`보이는 배우 ${names.length}명`);
   await teacher.getByTestId("actor-card").filter({ hasText: "E2E배우" }).click();
-  await teacher.locator(".tab-btn").first().waitFor();
-  const tabs = await teacher.locator(".tab-btn").allInnerTexts();
+  const tabNav = teacher.getByRole("navigation", { name: "배우 정보 탭" });
+  await tabNav.getByRole("link").first().waitFor();
+  const tabs = await tabNav.getByRole("link").allInnerTexts();
   if (tabs.join() !== "트레이닝 피드백") throw new Error(`탭: ${tabs}`);
   await teacher.getByText("[E2E연기반] 집중도 좋음").waitFor();
   if (await teacher.getByRole("link", { name: "배우정보 수정" }).count()) throw new Error("teacher에게 수정 버튼");
@@ -300,6 +301,7 @@ await check("키오스크: 번호 입력 → 출석, 다른 화면 이동 차단
 await check("배우 삭제 (admin)", async () => {
   await admin.goto(actorUrl);
   await admin.getByRole("button", { name: "배우 삭제" }).click();
+  await admin.getByRole("dialog").getByRole("button", { name: "삭제" }).click();
   await admin.waitForURL(`${BASE}/`);
   await admin.goto(actorUrl);
   await admin.getByText("배우를 찾을 수 없습니다.").waitFor();
