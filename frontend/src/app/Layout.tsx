@@ -41,8 +41,9 @@ export function Layout() {
   }
 
   async function onLogout() {
-    await logout();
+    // 먼저 목록으로 이동한다. 로그인이 필요한 화면에서 로그아웃하면 로그인 화면으로 튕기지 않게.
     navigate("/");
+    await logout();
   }
 
   const navCls = ({ isActive }: { isActive: boolean }) => `${styles.navLink} ${isActive ? styles.navActive : ""}`;

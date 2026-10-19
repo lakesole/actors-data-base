@@ -63,7 +63,11 @@ async function newPage(label) {
   return page;
 }
 
-const field = (page, label) => page.locator(".field", { has: page.locator(`label:text-is("${label}")`) }).locator("input, select, textarea").first();
+// 새 디자인은 라벨과 입력칸이 연결되어 있다(getByLabel). 아직 안 바꾼 화면은 .field 안의 라벨로 찾는다.
+const field = (page, label) =>
+  page.getByLabel(label, { exact: true })
+    .or(page.locator(".field", { has: page.locator(`label:text-is("${label}")`) }).locator("input, select, textarea"))
+    .first();
 
 async function login(page, username, password) {
   await page.goto(`${BASE}/login`);
@@ -79,7 +83,7 @@ const admin = await newPage("admin");
 await check("비로그인: 목록 화면과 보기 전용 표시", async () => {
   await admin.goto(BASE);
   await admin.getByText("소속 배우").waitFor();
-  await admin.getByText("보기 전용").waitFor();
+  await admin.getByText("보기 전용", { exact: true }).waitFor();
 });
 
 await check("비로그인: 로그인 필요 화면 → 로그인 화면으로 이동", async () => {
@@ -278,7 +282,7 @@ await check("teacher: 비밀번호 변경", async () => {
 await check("로그아웃", async () => {
   await teacher.getByRole("button", { name: /메뉴$/ }).click();
   await teacher.getByRole("button", { name: "로그아웃" }).click();
-  await teacher.getByText("보기 전용").waitFor();
+  await teacher.getByText("보기 전용", { exact: true }).waitFor();
 });
 
 await check("키오스크: 번호 입력 → 출석, 다른 화면 이동 차단, 종료", async () => {

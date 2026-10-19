@@ -34,8 +34,8 @@ async function session(width, height) {
 
 async function login(page, username, password) {
   await page.goto(`${BASE}/login`);
-  await page.getByLabel("아이디").or(page.locator(".field", { hasText: "아이디" }).locator("input")).first().fill(username);
-  await page.getByLabel("비밀번호").or(page.locator(".field", { hasText: "비밀번호" }).locator("input")).first().fill(password);
+  await page.getByLabel("아이디", { exact: true }).fill(username);
+  await page.getByLabel("비밀번호", { exact: true }).fill(password);
   await page.getByRole("button", { name: "로그인" }).click();
   await page.waitForURL(`${BASE}/`);
 }

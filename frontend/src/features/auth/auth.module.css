@@ -1,0 +1,64 @@
+/* 로그인, 비밀번호 변경: 가운데 흰 카드 하나 */
+.center {
+  display: flex;
+  justify-content: center;
+  padding: var(--s-7) 0;
+}
+
+.card {
+  width: min(420px, 100%);
+  padding: var(--s-6);
+  text-align: center;
+  background: var(--surface);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--s-4);
+  border-radius: 18px;
+  background: var(--surface-dark);
+  color: var(--ink-on-dark);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.title {
+  font-size: var(--fs-display);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+}
+
+.subtitle {
+  margin-top: var(--s-2);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  margin-top: var(--s-6);
+  text-align: left;
+}
+
+.form > button:first-of-type,
+.form > a {
+  margin-top: var(--s-1);
+}
+
+@media (max-width: 640px) {
+  .center {
+    padding: var(--s-4) 0;
+  }
+  .card {
+    padding: var(--s-5) var(--s-4);
+  }
+}
