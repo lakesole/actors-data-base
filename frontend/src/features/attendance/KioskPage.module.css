@@ -1,0 +1,226 @@
+/* 태블릿 출결: 무지 배경 + 화면을 꽉 채우는 흰 카드. 1024×768에서 스크롤 없이 보인다. */
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--s-4);
+  background: var(--point);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  max-width: 1080px;
+  height: calc(100dvh - var(--s-4) * 2);
+  min-height: 600px;
+  margin: 0 auto;
+  padding: var(--s-5);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+
+.date {
+  display: inline-flex;
+  flex-direction: column;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-panel);
+  background: var(--point);
+}
+
+.dateLabel {
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.dateValue {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.headerText {
+  flex: 1;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.headerText strong {
+  color: var(--ink);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-5);
+  flex: 1;
+  min-height: 0;
+  margin-top: var(--s-5);
+}
+
+/* 입력 화면: 회색 패널 */
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-5);
+  padding: var(--s-5);
+  border-radius: var(--r-panel);
+  background: var(--point);
+  text-align: center;
+}
+
+.guide {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.digits {
+  display: flex;
+  gap: var(--s-3);
+}
+
+.digit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 88px;
+  border-radius: var(--r-media);
+  background: var(--surface);
+  font-size: 40px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.digit::before {
+  content: "";
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+
+.digitFilled {
+  color: var(--ink-on-dark);
+  background: var(--surface-dark);
+}
+
+.digitFilled::before {
+  display: none;
+}
+
+/* 결과: 성공은 검정 카드, 실패는 빨간 글자 */
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  width: 100%;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-widget);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.resultOk {
+  color: var(--ink-on-dark);
+  background: var(--surface-dark);
+  animation: pop 0.2s ease-out;
+}
+
+.resultError {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* 키패드 */
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--s-3);
+}
+
+.key {
+  min-height: 64px;
+  border: 0;
+  border-radius: var(--r-panel);
+  background: var(--point);
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.08s ease;
+  touch-action: manipulation;
+}
+
+.key:hover {
+  background: var(--point-hover);
+}
+
+.key:active {
+  transform: scale(0.97);
+}
+
+.keySub {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.keyConfirm {
+  grid-column: 1 / -1;
+  color: var(--ink-on-dark);
+  background: var(--surface-dark);
+  font-size: 22px;
+}
+
+.keyConfirm:hover {
+  background: var(--surface-dark-hover);
+}
+
+/* 세로 태블릿, 휴대폰: 위아래로 */
+@media (max-width: 860px) {
+  .card {
+    height: auto;
+    min-height: calc(100dvh - var(--s-4) * 2);
+  }
+
+  .body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .headerText {
+    display: none;
+  }
+
+  .header {
+    justify-content: space-between;
+  }
+
+  .digit {
+    width: 60px;
+    height: 72px;
+    font-size: 32px;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}

@@ -298,12 +298,13 @@ await check("로그아웃", async () => {
 await check("키오스크: 번호 입력 → 출석, 다른 화면 이동 차단, 종료", async () => {
   await admin.goto(`${BASE}/attendance/kiosk`);
   await admin.getByText("출결번호를 입력해주세요.").waitFor();
-  for (const d of "9876") await admin.locator(".kiosk-key", { hasText: new RegExp(`^${d}$`) }).click();
+  for (const d of "9876") await admin.getByRole("button", { name: d, exact: true }).click();
   await admin.getByText(/E2E배우 (출석 완료|이미 출석 처리되었습니다.)/).waitFor();
   await admin.screenshot({ path: SHOTS + "kiosk.png", fullPage: true });
   await admin.goto(`${BASE}/admin/users`);
   await admin.waitForURL(`${BASE}/attendance/kiosk`, { timeout: 5000 });
   await admin.getByRole("button", { name: "종료" }).click();
+  await admin.getByRole("dialog").getByRole("button", { name: "종료" }).click();
   await admin.waitForURL(`${BASE}/attendance`);
 });
 

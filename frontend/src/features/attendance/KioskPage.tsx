@@ -1,26 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Button } from "../../shared/components/Button";
+import { useConfirm } from "../../shared/components/ConfirmDialog";
 import { attendanceApi } from "./api";
+import styles from "./KioskPage.module.css";
 import type { KioskInfo } from "./types";
-import "./kiosk.css";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
+type Result = { text: string; ok: boolean } | null;
 
 /** 태블릿 출결. 상단바 없이 전체 화면으로 띄운다. 이 화면을 열면 세션이 키오스크 모드가 된다. */
 export function KioskPage() {
   const navigate = useNavigate();
+  const confirm = useConfirm();
   const [info, setInfo] = useState<KioskInfo | null>(null);
   const [digits, setDigits] = useState("");
-  const [message, setMessage] = useState<{ text: string; type: "" | "success" | "error" }>({ text: "", type: "" });
+  const [result, setResult] = useState<Result>(null);
   const submitting = useRef(false);
 
   useEffect(() => {
-    attendanceApi.kioskInfo().then(setInfo).catch((e) => setMessage({ text: e.message, type: "error" }));
+    attendanceApi.kioskInfo().then(setInfo).catch((e) => setResult({ text: e.message, ok: false }));
   }, []);
 
   function reset() {
     setDigits("");
-    setMessage({ text: "", type: "" });
+    setResult(null);
     submitting.current = false;
   }
 
@@ -28,10 +33,10 @@ export function KioskPage() {
     if (submitting.current) return;
     submitting.current = true;
     try {
-      const result = await attendanceApi.kioskCheck(value);
-      setMessage({ text: result.message || (result.ok ? "출석 완료" : "처리 실패"), type: result.ok ? "success" : "error" });
+      const res = await attendanceApi.kioskCheck(value);
+      setResult({ text: res.message || (res.ok ? "출석 완료" : "처리 실패"), ok: res.ok });
     } catch {
-      setMessage({ text: "저장 중 오류가 발생했습니다.", type: "error" });
+      setResult({ text: "저장 중 오류가 발생했습니다.", ok: false });
     }
     setTimeout(reset, 1800);
   }
@@ -40,6 +45,7 @@ export function KioskPage() {
     if (submitting.current || digits.length >= 4) return;
     const next = digits + d;
     setDigits(next);
+    setResult(null);
     if (next.length === 4) submit(next);
   }
 
@@ -49,57 +55,55 @@ export function KioskPage() {
 
   function submitManual() {
     if (digits.length !== 4) {
-      setMessage({ text: "4자리를 입력해주세요.", type: "error" });
+      setResult({ text: "4자리를 입력해주세요.", ok: false });
       return;
     }
     submit(digits);
   }
 
   async function exitKiosk() {
-    if (!window.confirm("태블릿 출결을 종료할까요?")) return;
+    if (!(await confirm("태블릿 출결을 종료하고 출결 관리 화면으로 돌아갈까요?", { title: "태블릿 출결 종료", confirmLabel: "종료" }))) return;
     await attendanceApi.kioskExit();
     navigate("/attendance");
   }
 
   return (
-    <div className="kiosk-page">
-      <div className="kiosk-wrap">
-        <div className="kiosk-hero" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <p className="kiosk-sub">전화번호 뒤 4자리를 입력하면 자동으로 출석 처리됩니다.</p>
-          <button type="button" onClick={exitKiosk} style={{ border: "none", background: "none", color: "#999", fontSize: 12, cursor: "pointer" }}>
-            종료
-          </button>
-        </div>
+    <div className={styles.page}>
+      <div className={styles.card}>
+        <header className={styles.header}>
+          <div className={styles.date}>
+            <span className={styles.dateLabel}>오늘</span>
+            <span className={styles.dateValue}>{info?.today_str ?? ""}{info ? ` (${info.today_short})` : ""}</span>
+          </div>
+          <p className={styles.headerText}>
+            전화번호 뒤 4자리를 누르면 <strong>자동으로 출석</strong>됩니다
+            {info && <> · 오늘 대상 <strong>{info.today_candidates_count}명</strong></>}
+          </p>
+          <Button variant="ghost" size="sm" onClick={exitKiosk}>종료</Button>
+        </header>
 
-        <div className="kiosk-date-card">
-          <div className="kiosk-label">오늘 날짜</div>
-          <div className="kiosk-value">{info?.today_str ?? ""}</div>
-        </div>
-
-        <div className="kiosk-main-card">
-          <div className="kiosk-screen">
-            <div className="kiosk-guide">출결번호를 입력해주세요.</div>
-            <div className="kiosk-digits">
+        <div className={styles.body}>
+          <section className={styles.screen} aria-live="polite">
+            <h1 className={styles.guide}>출결번호를 입력해주세요.</h1>
+            <div className={styles.digits} aria-label={`입력한 번호 ${digits.length}자리`}>
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className={`kiosk-digit-box ${digits[i] ? "" : "kiosk-empty"}`}>{digits[i] ?? "—"}</div>
+                <div key={i} className={`${styles.digit} ${digits[i] ? styles.digitFilled : ""}`}>{digits[i] ?? ""}</div>
               ))}
             </div>
-            <div className={`kiosk-message ${message.type ? `kiosk-${message.type}` : ""}`}>{message.text}</div>
-          </div>
+            <div className={`${styles.result} ${result ? (result.ok ? styles.resultOk : styles.resultError) : ""}`} role="status">
+              {result?.text ?? ""}
+            </div>
+          </section>
 
-          <div className="kiosk-pad-title">전화번호 뒤 4자리 입력</div>
-
-          <div className="kiosk-grid">
-            {KEYS.map((k) => <button key={k} type="button" className="kiosk-key" onClick={() => press(k)}>{k}</button>)}
-            <button type="button" className="kiosk-key kiosk-sub" onClick={reset}>다시입력</button>
-            <button type="button" className="kiosk-key" onClick={() => press("0")}>0</button>
-            <button type="button" className="kiosk-key kiosk-sub" onClick={backspace}>지우기</button>
-          </div>
-
-          <div className="kiosk-bottom">
-            <button type="button" className="kiosk-action" onClick={submitManual}>출석</button>
-            <button type="button" className="kiosk-action kiosk-secondary" onClick={reset}>초기화</button>
-          </div>
+          <section className={styles.pad} aria-label="숫자 키패드">
+            {KEYS.map((k) => (
+              <button key={k} type="button" className={styles.key} onClick={() => press(k)}>{k}</button>
+            ))}
+            <button type="button" className={`${styles.key} ${styles.keySub}`} onClick={reset}>다시입력</button>
+            <button type="button" className={styles.key} onClick={() => press("0")}>0</button>
+            <button type="button" className={`${styles.key} ${styles.keySub}`} onClick={backspace}>지우기</button>
+            <button type="button" className={`${styles.key} ${styles.keyConfirm}`} onClick={submitManual}>출석</button>
+          </section>
         </div>
       </div>
     </div>
