@@ -1,8 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { Button } from "../../shared/components/Button";
+import { Card, EmptyState } from "../../shared/components/Card";
+import { Field, FormGrid } from "../../shared/components/Field";
 import { Loading, Message } from "../../shared/components/Message";
+import { PageHeader } from "../../shared/components/PageHeader";
 import { recordsApi } from "./api";
 import { recordTypeByPath } from "./recordTypes";
+import styles from "./records.module.css";
 
 /** 기록 추가/수정. /actors/:actorId/records/:path/new, /actors/:actorId/records/:path/:itemId/edit */
 export function RecordFormPage() {
@@ -29,7 +34,7 @@ export function RecordFormPage() {
       .finally(() => setLoading(false));
   }, [actorId, itemId, type]);
 
-  if (!type) return <p className="muted">알 수 없는 기록 종류입니다.</p>;
+  if (!type) return <Card><EmptyState>알 수 없는 기록 종류입니다.</EmptyState></Card>;
 
   const backUrl = `/actors/${actorId}?tab=${type.tab}`;
   const isNew = itemId === null;
@@ -48,45 +53,35 @@ export function RecordFormPage() {
   }
 
   return (
-    <>
-      <div className="detail-top">
-        <Link className="back" to={backUrl}>← 뒤로</Link>
-        <div></div>
-      </div>
+    <div className={styles.formWrap}>
+      <PageHeader back={{ to: backUrl, label: "뒤로" }} title={`${type.formTitle} ${isNew ? "추가" : "수정"}`} />
 
-      <div className="panel-card" style={{ maxWidth: 720 }}>
-        <div className="panel-title" style={{ marginBottom: 12 }}>
-          {type.formTitle} {isNew ? "추가" : "수정"}
-        </div>
-
+      <Card>
         <Message error={error} />
         {loading ? (
           <Loading />
         ) : (
-          <form className="edit-form" onSubmit={onSubmit}>
-            <div className="form-grid" style={{ display: "grid", gap: 12 }}>
-              <div className="field">
-                <label>날짜</label>
+          <form onSubmit={onSubmit}>
+            <FormGrid columns={1}>
+              <Field label="날짜">
                 <input type="date" required min="1900-01-01" max="2099-12-31" value={date} onChange={(e) => setDate(e.target.value)} />
-              </div>
-
-              <div className="field">
-                <label>내용</label>
+              </Field>
+              <Field label="내용">
                 {type.multiline ? (
-                  <textarea className="input" rows={6} required style={{ width: "100%" }} value={content} onChange={(e) => setContent(e.target.value)} />
+                  <textarea rows={6} required value={content} onChange={(e) => setContent(e.target.value)} />
                 ) : (
                   <input type="text" required placeholder={type.placeholder} value={content} onChange={(e) => setContent(e.target.value)} />
                 )}
-              </div>
-            </div>
+              </Field>
+            </FormGrid>
 
-            <div className="form-actions">
-              <button className="btn primary" type="submit">{isNew ? "추가" : "저장"}</button>
-              <Link className="btn" to={backUrl}>취소</Link>
+            <div className={styles.formActions}>
+              <Button to={backUrl} variant="soft">취소</Button>
+              <Button type="submit" variant="ink">{isNew ? "추가" : "저장"}</Button>
             </div>
           </form>
         )}
-      </div>
-    </>
+      </Card>
+    </div>
   );
 }

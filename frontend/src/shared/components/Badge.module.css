@@ -1,0 +1,58 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 var(--s-2);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.soft {
+  color: var(--ink);
+  background: var(--point);
+}
+
+.ink {
+  color: var(--ink-on-dark);
+  background: var(--surface-dark);
+}
+
+.outline {
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.on {
+  color: var(--status-on);
+}
+
+.warn {
+  color: var(--status-warn);
+}
+
+.off {
+  color: var(--status-off);
+}
+
+.danger {
+  color: var(--danger);
+}

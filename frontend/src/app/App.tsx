@@ -8,6 +8,7 @@ import { KioskPage } from "../features/attendance/KioskPage";
 import { LoginPage } from "../features/auth/LoginPage";
 import { PasswordPage } from "../features/auth/PasswordPage";
 import { AdminPage } from "../features/users/AdminPage";
+import { DevUiPage } from "./DevUiPage";
 import { Layout } from "./Layout";
 import { RequireRole } from "./RequireRole";
 
@@ -30,6 +31,7 @@ export function App() {
         <Route path="/actors/:actorId/records/:path/:itemId/edit" element={<RequireRole><RecordFormPage /></RequireRole>} />
 
         <Route path="/attendance" element={<RequireRole><AttendancePage /></RequireRole>} />
+        {import.meta.env.DEV && <Route path="/dev/ui" element={<DevUiPage />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

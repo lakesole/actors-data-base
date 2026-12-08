@@ -1,12 +1,20 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../app/AuthContext";
+import { StatusDot, contractTone } from "../../shared/components/Badge";
+import { Button } from "../../shared/components/Button";
+import { Card, EmptyState, Panel, WidgetCard } from "../../shared/components/Card";
+import { useConfirm } from "../../shared/components/ConfirmDialog";
 import { Loading, Message } from "../../shared/components/Message";
-import { NO_PROFILE_IMAGE, dash, round0 } from "../../shared/format";
+import { PageHeader } from "../../shared/components/PageHeader";
+import { SegmentedTabs } from "../../shared/components/SegmentedTabs";
+import { NO_PROFILE_IMAGE, dash, round0, todayString } from "../../shared/format";
 import { useAsync } from "../../shared/hooks/useAsync";
+import { recordsApi } from "../actor_records/api";
 import { RecordPanel } from "../actor_records/RecordPanel";
 import { recordTypeByTab } from "../actor_records/recordTypes";
 import { actorsApi, fieldsFromActor } from "./api";
+import styles from "./ActorDetailPage.module.css";
 import { readListParams, toSearch } from "./listParams";
 import type { Actor, ActorFiles } from "./types";
 
@@ -23,6 +31,7 @@ const TABS: { tab: string; label: string }[] = [
 export function ActorDetailPage() {
   const { user, hasRole } = useAuth();
   const navigate = useNavigate();
+  const confirm = useConfirm();
   const actorId = Number(useParams().actorId);
   const [search] = useSearchParams();
 
@@ -40,7 +49,12 @@ export function ActorDetailPage() {
   const [actionError, setActionError] = useState("");
 
   async function onDelete() {
-    if (!window.confirm("정말 삭제할까요? 삭제 후 복구가 어렵습니다.")) return;
+    const ok = await confirm("삭제하면 사진, 컴카드, 영상 파일도 함께 지워지고 복구할 수 없습니다.", {
+      title: `${actor?.name ?? "배우"} 삭제`,
+      confirmLabel: "삭제",
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await actorsApi.remove(actorId);
       navigate(`/${listSearch}`);
@@ -54,99 +68,133 @@ export function ActorDetailPage() {
 
   const canEdit = hasRole("admin", "staff");
   const recordType = recordTypeByTab(tab);
+  const tabs = isTeacher ? TABS.filter((t) => t.tab === "classlog") : TABS;
 
   return (
     <>
-      <div className="detail-top">
-        <Link className="back" to={`/${listSearch}`}>← 목록으로</Link>
-        <div className="actions">
-          {canEdit && <Link className="btn" to={`/actors/${actorId}/edit${listSearch}`}>배우정보 수정</Link>}
-          {hasRole("admin") && <button className="btn danger" type="button" onClick={onDelete}>배우 삭제</button>}
-        </div>
-      </div>
+      <PageHeader
+        back={{ to: `/${listSearch}`, label: "목록으로" }}
+        title={<span className={styles.titleRow}><span data-testid="actor-detail-name">{actor.name}</span><StatusDot tone={contractTone(actor.contract_status)}>{actor.contract_status_label}</StatusDot></span>}
+        subtitle={<><strong>{summaryLine(actor)}</strong> · 담당 매니저 {actor.manager_name || "미지정"} · 담당 선생님 {actor.teacher_user_name || "미지정"}</>}
+        actions={
+          <>
+            {canEdit && <Button to={`/actors/${actorId}/edit${listSearch}`} variant="ghost">배우정보 수정</Button>}
+            {hasRole("admin") && <Button variant="danger" onClick={onDelete}>배우 삭제</Button>}
+          </>
+        }
+      />
 
       <Message error={actionError} />
 
-      <div className="detail">
-        <div className="detail-left">
-          <div className="detail-photo">
-            <img src={actor.photo_path || NO_PROFILE_IMAGE} alt={actor.photo_path ? actor.name : "사진 없음"} loading="eager" decoding="async" />
-          </div>
-
-          {canEdit && (
-            <QuickUpload
-              actor={actor}
-              className="upload-card"
-              title="프로필 사진 빠른 업로드"
-              accept="image/*"
-              buttonLabel="업로드"
-              hint="jpg/png/webp 권장"
-              toFiles={(files) => ({ photo: files[0] })}
-              onDone={reload}
-            />
-          )}
+      <div className={styles.layout}>
+        <aside className={styles.side}>
+          <Card padding="md" className={styles.photoCard}>
+            <div className={styles.photo}>
+              <img data-testid="actor-photo" src={actor.photo_path || NO_PROFILE_IMAGE} alt={actor.photo_path ? actor.name : "사진 없음"} decoding="async" />
+            </div>
+            {canEdit && (
+              <QuickUpload
+                actor={actor}
+                title="프로필 사진 바꾸기"
+                accept="image/*"
+                buttonLabel="업로드"
+                hint="jpg / png / webp"
+                toFiles={(files) => ({ photo: files[0] })}
+                onDone={reload}
+              />
+            )}
+          </Card>
 
           <ProfileCard actor={actor} />
-        </div>
+        </aside>
 
-        <div className="detail-right">
-          <div className="tabs">
-            {(isTeacher ? TABS.filter((t) => t.tab === "classlog") : TABS).map((t) => (
-              <Link key={t.tab} className={`tab-btn ${tab === t.tab ? "active" : ""}`} to={tabHref(t.tab)}>
-                {t.label}
-              </Link>
-            ))}
-          </div>
+        <div className={styles.main}>
+          <SummaryWidgets actor={actor} />
+
+          <SegmentedTabs label="배우 정보 탭" scroll value={tab} items={tabs.map((t) => ({ key: t.tab, label: t.label, to: tabHref(t.tab) }))} />
 
           {tab === "compcard" && <CompcardPanel actor={actor} canEdit={canEdit} onChanged={reload} />}
           {tab === "video" && <VideoPanel actor={actor} canEdit={canEdit} />}
           {recordType && <RecordPanel actorId={actorId} type={recordType} />}
-          {!recordType && !["compcard", "video"].includes(tab) && <p className="muted">알 수 없는 탭입니다.</p>}
+          {!recordType && !["compcard", "video"].includes(tab) && <Card><EmptyState>알 수 없는 탭입니다.</EmptyState></Card>}
         </div>
       </div>
     </>
   );
 }
 
+function summaryLine(actor: Actor): string {
+  const parts = [
+    actor.gender,
+    actor.birth_year ? `${actor.birth_year}년생` : null,
+    actor.height_cm ? `${round0(actor.height_cm)}cm` : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(" · ") : "프로필 미입력";
+}
+
+// ---------- 요약 위젯 ----------
+
+function daysBetween(from: string, to: string): number {
+  return Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86_400_000);
+}
+
+function SummaryWidgets({ actor }: { actor: Actor }) {
+  // 수업일지는 teacher도 볼 수 있는 탭이라 모든 역할에서 조회된다
+  const logs = useAsync(() => recordsApi.list(actor.id, "class-logs"), [actor.id]);
+  const today = todayString();
+
+  const end = actor.contract_end_date;
+  const contract = end
+    ? daysBetween(today, end) >= 0
+      ? { value: `D-${daysBetween(today, end)}`, hint: `${end} 만료` }
+      : { value: "만료", hint: `${end} (${-daysBetween(today, end)}일 지남)` }
+    : { value: "-", hint: "계약일 미입력" };
+
+  const age = actor.birth_year ? new Date().getFullYear() - actor.birth_year : null;
+
+  return (
+    <div className={styles.widgets}>
+      <WidgetCard badge="계약" value={contract.value} label="계약 만료까지" hint={contract.hint} />
+      <WidgetCard
+        badge="수업"
+        value={logs.data ? `${logs.data.length}건` : "…"}
+        label="트레이닝 피드백"
+        hint={logs.data?.[0] ? `최근 ${logs.data[0].date}` : "기록 없음"}
+      />
+      <WidgetCard badge="나이" value={age !== null ? `${age}세` : "-"} label="올해 나이" hint={actor.birth_year ? `${actor.birth_year}년생` : "출생연도 미입력"} />
+    </div>
+  );
+}
+
 // ---------- 프로필 ----------
 
 function ProfileCard({ actor }: { actor: Actor }) {
+  const facts: [string, string | number, string?][] = [
+    ["성별", dash(actor.gender), "profile-gender"],
+    ["년생", actor.birth_year ? `${actor.birth_year}년생` : "-"],
+    ["키", actor.height_cm ? `${round0(actor.height_cm)}cm` : "-"],
+    ["몸무게", actor.weight_kg ? `${round0(actor.weight_kg)}kg` : "-"],
+    ["학교", dash(actor.school)],
+    ["취미", dash(actor.hobby)],
+    ["특기", dash(actor.specialty)],
+    ["계약 시작", dash(actor.contract_date)],
+    ["계약 만료", dash(actor.contract_end_date)],
+  ];
+
   return (
-    <div className="detail-card detail-profile-card">
-      <div className="detail-profile-head">
-        <div className="detail-profile-title-wrap">
-          <div className="detail-profile-overline">DAMACTORS ENT · ACTOR PROFILE</div>
-          <div className="detail-profile-name-row">
-            <h1 className="detail-profile-name">{actor.name}</h1>
-            <span className={`detail-profile-status ${actor.contract_status ?? ""}`}>{actor.contract_status_label}</span>
+    <Card padding="md" title="프로필" className={styles.profileCard}>
+      <dl className={styles.facts}>
+        {facts.map(([label, value, testId]) => (
+          <div key={label} className={styles.fact} data-testid={testId}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
           </div>
-          <div className="detail-profile-manager">
-            <span>담당 매니저 · {actor.manager_name || "미지정"}</span>
-            <span>담당 선생님 · {actor.teacher_user_name || "미지정"}</span>
-          </div>
-        </div>
-      </div>
+        ))}
+      </dl>
 
-      <div className="detail-profile-chips">
-        <div className="detail-profile-chip"><span className="label">성별</span><strong>{dash(actor.gender)}</strong></div>
-        <div className="detail-profile-chip"><span className="label">년생</span><strong>{dash(actor.birth_year)}{actor.birth_year ? "년생" : ""}</strong></div>
-        <div className="detail-profile-chip"><span className="label">키</span><strong>{round0(actor.height_cm)}{actor.height_cm ? "cm" : ""}</strong></div>
-        <div className="detail-profile-chip"><span className="label">몸무게</span><strong>{round0(actor.weight_kg)}{actor.weight_kg ? "kg" : ""}</strong></div>
-      </div>
-
-      <div className="detail-profile-grid">
-        <div className="detail-profile-info-card"><div className="k">학교</div><div className="v">{dash(actor.school)}</div></div>
-        <div className="detail-profile-info-card"><div className="k">취미</div><div className="v">{dash(actor.hobby)}</div></div>
-        <div className="detail-profile-info-card detail-profile-info-card-wide"><div className="k">특기</div><div className="v">{dash(actor.specialty)}</div></div>
-        <div className="detail-profile-info-card"><div className="k">계약 시작</div><div className="v">{dash(actor.contract_date)}</div></div>
-        <div className="detail-profile-info-card"><div className="k">계약 만료</div><div className="v">{dash(actor.contract_end_date)}</div></div>
-      </div>
-
-      <div className="detail-profile-memo">
-        <div className="detail-profile-memo-title">메모</div>
-        {actor.bio ? <p className="detail-profile-memo-text">{actor.bio}</p> : <p className="muted">내용 없음</p>}
-      </div>
-    </div>
+      <div className={styles.memoLabel}>메모</div>
+      {actor.bio ? <blockquote className={styles.memo}>{actor.bio}</blockquote> : <p className={styles.memoEmpty}>내용 없음</p>}
+    </Card>
   );
 }
 
@@ -154,8 +202,7 @@ function ProfileCard({ actor }: { actor: Actor }) {
 
 type QuickUploadProps = {
   actor: Actor;
-  className: string;
-  title?: string;
+  title: string;
   accept: string;
   multiple?: boolean;
   buttonLabel: string;
@@ -164,7 +211,7 @@ type QuickUploadProps = {
   onDone: () => void;
 };
 
-function QuickUpload({ actor, className, title, accept, multiple, buttonLabel, hint, toFiles, onDone }: QuickUploadProps) {
+function QuickUpload({ actor, title, accept, multiple, buttonLabel, hint, toFiles, onDone }: QuickUploadProps) {
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -174,10 +221,11 @@ function QuickUpload({ actor, className, title, accept, multiple, buttonLabel, h
     if (files.length === 0) return;
     setBusy(true);
     setError("");
+    const form = e.currentTarget;
     try {
       await actorsApi.update(actor.id, fieldsFromActor(actor), toFiles(files));
       setFiles([]);
-      e.currentTarget.reset();
+      form.reset();
       onDone();
     } catch (err) {
       setError(err instanceof Error ? err.message : "업로드하지 못했습니다.");
@@ -187,15 +235,17 @@ function QuickUpload({ actor, className, title, accept, multiple, buttonLabel, h
   }
 
   return (
-    <form className={className} onSubmit={onSubmit}>
-      {title && <div className="upload-title">{title}</div>}
-      <div className="upload-row">
-        <input className="file" type="file" accept={accept} multiple={multiple} required onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
-        <button className="btn primary" type="submit" disabled={busy}>{busy ? "업로드 중..." : buttonLabel}</button>
-      </div>
-      <div className="upload-hint">{hint}</div>
-      {error && <div className="upload-hint" style={{ color: "#c62828" }}>{error}</div>}
-    </form>
+    <Panel className={styles.upload}>
+      <form onSubmit={onSubmit}>
+        <div className={styles.uploadTitle}>{title}</div>
+        <div className={styles.uploadRow}>
+          <input type="file" accept={accept} multiple={multiple} required aria-label={title} onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
+          <Button type="submit" variant="ink" size="sm" disabled={busy}>{busy ? "업로드 중..." : buttonLabel}</Button>
+        </div>
+        <div className={styles.uploadHint}>{hint}</div>
+        {error && <div className={styles.uploadError}>{error}</div>}
+      </form>
+    </Panel>
   );
 }
 
@@ -204,51 +254,43 @@ function QuickUpload({ actor, className, title, accept, multiple, buttonLabel, h
 function CompcardPanel({ actor, canEdit, onChanged }: { actor: Actor; canEdit: boolean; onChanged: () => void }) {
   const path = actor.compcard_path;
   return (
-    <div className="panel-card">
-      <div className="tab-top">
-        <div className="panel-title">컴카드 미리보기</div>
-      </div>
-
+    <Card title="컴카드" actions={path && <Button href={path} download variant="soft" size="sm">다운로드</Button>}>
       {path ? (
-        <>
-          <div className="preview">
-            {path.toLowerCase().endsWith(".pdf") ? (
-              <iframe className="pdf" src={`${path}#toolbar=1&navpanes=0&view=FitH`} title="컴카드" />
-            ) : (
-              <img className="preview-img" src={actor.compcard_preview_path || path} alt="컴카드 미리보기" />
-            )}
-          </div>
-          <div style={{ marginTop: 10 }}>
-            <a className="btn" href={path} download>컴카드 다운로드</a>
-          </div>
-        </>
+        <div className={styles.preview}>
+          {path.toLowerCase().endsWith(".pdf") ? (
+            <iframe className={styles.pdf} src={`${path}#toolbar=1&navpanes=0&view=FitH`} title="컴카드" />
+          ) : (
+            <img className={styles.previewImg} src={actor.compcard_preview_path || path} alt="컴카드 미리보기" />
+          )}
+        </div>
       ) : (
-        <p className="muted">업로드된 컴카드가 없습니다.</p>
+        <EmptyState>업로드된 컴카드가 없습니다.</EmptyState>
       )}
 
       {canEdit && (
         <QuickUpload
           actor={actor}
-          className="upload-inline"
+          title="컴카드 업로드"
           accept=".pdf,image/*,.ppt,.pptx"
-          buttonLabel="컴카드 업로드"
-          hint="pdf / 이미지 / ppt / pptx 업로드 가능 (ppt는 첫 장 미리보기 자동 생성)"
+          buttonLabel="업로드"
+          hint="pdf / 이미지 / ppt / pptx (ppt는 첫 장 미리보기 자동 생성)"
           toFiles={(files) => ({ compcard: files[0] })}
           onDone={onChanged}
         />
       )}
-    </div>
+    </Card>
   );
 }
 
 // ---------- 연기영상 ----------
 
 function VideoPanel({ actor, canEdit }: { actor: Actor; canEdit: boolean }) {
+  const confirm = useConfirm();
   const { data: videos, error, reload } = useAsync(() => actorsApi.videos(actor.id), [actor.id]);
   const [actionError, setActionError] = useState("");
 
-  async function onDelete(videoId: number) {
-    if (!window.confirm("이 영상을 삭제할까요?")) return;
+  async function onDelete(videoId: number, name: string) {
+    if (!(await confirm(`"${name}" 영상을 삭제할까요?`, { title: "영상 삭제", confirmLabel: "삭제", danger: true }))) return;
     try {
       await actorsApi.removeVideo(actor.id, videoId);
       reload();
@@ -258,41 +300,36 @@ function VideoPanel({ actor, canEdit }: { actor: Actor; canEdit: boolean }) {
   }
 
   return (
-    <div className="panel-card">
-      <div className="tab-top">
-        <div className="panel-title">연기영상 (누적)</div>
-      </div>
-
+    <Card title="연기영상" subtitle="올릴 때마다 누적됩니다">
       <Message error={error || actionError} />
 
-      {videos && videos.length > 0 ? (
-        <div className="video-list">
+      {videos && videos.length > 0 && (
+        <div className={styles.videos}>
           {videos.map((v) => (
-            <div className="video-item" key={v.id}>
-              <div className="video-head">
-                <div className="video-name">{v.original_name || "video"}</div>
-                {canEdit && <button className="btn sm danger" type="button" onClick={() => onDelete(v.id)}>삭제</button>}
+            <div className={styles.video} key={v.id}>
+              <video controls src={v.video_path} />
+              <div className={styles.videoHead}>
+                <span className={styles.videoName}>{v.original_name || "video"}</span>
+                {canEdit && <Button variant="danger" size="sm" onClick={() => onDelete(v.id, v.original_name || "video")}>삭제</Button>}
               </div>
-              <video className="video" controls src={v.video_path} />
             </div>
           ))}
         </div>
-      ) : (
-        videos && <p className="muted">업로드된 연기영상이 없습니다.</p>
       )}
+      {videos && videos.length === 0 && <EmptyState>업로드된 연기영상이 없습니다.</EmptyState>}
 
       {canEdit && (
         <QuickUpload
           actor={actor}
-          className="upload-inline"
+          title="연기영상 업로드"
           accept="video/*"
           multiple
-          buttonLabel="연기영상 업로드"
-          hint="여러 개 선택 가능 / 기존 영상은 삭제되지 않고 계속 누적됩니다."
+          buttonLabel="업로드"
+          hint="여러 개 선택 가능 / 기존 영상은 지워지지 않습니다"
           toFiles={(files) => ({ acting_videos: files })}
           onDone={reload}
         />
       )}
-    </div>
+    </Card>
   );
 }

@@ -63,7 +63,21 @@ async function newPage(label) {
   return page;
 }
 
-const field = (page, label) => page.locator(".field", { has: page.locator(`label:text-is("${label}")`) }).locator("input, select, textarea").first();
+// 새 디자인은 라벨과 입력칸이 연결되어 있다(getByLabel). 아직 안 바꾼 화면은 .field 안의 라벨로 찾는다.
+/** 입력칸 값이 기대값이 될 때까지 기다린다 (저장 후 다시 불러오는 동안의 타이밍 차이 대응) */
+async function waitForValue(locator, expected, message, timeout = 5000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    if ((await locator.inputValue().catch(() => null)) === expected) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(message);
+}
+
+const field = (page, label) =>
+  page.getByLabel(label, { exact: true })
+    .or(page.locator(".field", { has: page.locator(`label:text-is("${label}")`) }).locator("input, select, textarea"))
+    .first();
 
 async function login(page, username, password) {
   await page.goto(`${BASE}/login`);
@@ -71,7 +85,7 @@ async function login(page, username, password) {
   await field(page, "비밀번호").fill(password);
   await page.getByRole("button", { name: "로그인" }).click();
   await page.waitForURL(`${BASE}/`);
-  await page.getByText(`(${username === "admin" ? "admin" : ""}`).first().waitFor({ timeout: 3000 }).catch(() => {});
+  await page.getByRole("button", { name: /메뉴$/ }).waitFor();
 }
 
 const admin = await newPage("admin");
@@ -79,7 +93,7 @@ const admin = await newPage("admin");
 await check("비로그인: 목록 화면과 보기 전용 표시", async () => {
   await admin.goto(BASE);
   await admin.getByText("소속 배우").waitFor();
-  await admin.getByText("보기 전용").waitFor();
+  await admin.getByText("보기 전용", { exact: true }).waitFor();
 });
 
 await check("비로그인: 로그인 필요 화면 → 로그인 화면으로 이동", async () => {
@@ -98,7 +112,7 @@ await check("admin 로그인 후 원래 가려던 화면(next)으로 이동", as
   await field(admin, "비밀번호").fill("1234");
   await admin.getByRole("button", { name: "로그인" }).click();
   await admin.waitForURL(`${BASE}/attendance`);
-  await admin.getByText("최고관리자 (admin)").waitFor();
+  await admin.getByRole("button", { name: "최고관리자 메뉴" }).waitFor();
 });
 
 await check("계정 생성 (staff, teacher)", async () => {
@@ -139,12 +153,12 @@ await check("배우 등록 (사진, 계약일 → 만료일 자동 계산)", asy
   const end = await field(admin, "계약 만료일").inputValue();
   if (end !== "2025-02-28") throw new Error(`만료일 자동 계산 ${end}`);
   if ((await field(admin, "전화번호 뒤 4자리").inputValue()) !== "9876") throw new Error("전화번호 숫자만");
-  await admin.locator(".u", { hasText: "프로필 사진" }).locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: pngBytes() });
+  await admin.getByLabel("프로필 사진", { exact: true }).setInputFiles({ name: "p.png", mimeType: "image/png", buffer: pngBytes() });
   await admin.getByRole("button", { name: "저장" }).click();
   await admin.waitForURL(/\/actors\/\d+$/);
-  await admin.locator(".detail-profile-name", { hasText: "E2E배우" }).waitFor();
+  await admin.getByTestId("actor-detail-name").filter({ hasText: "E2E배우" }).waitFor();
   await admin.getByText("2025-02-28").first().waitFor();
-  const src = await admin.locator(".detail-photo img").getAttribute("src");
+  const src = await admin.getByTestId("actor-photo").getAttribute("src");
   if (!src.startsWith("/media/uploads/")) throw new Error(`사진 경로 ${src}`);
   await admin.screenshot({ path: SHOTS + "actor-detail.png", fullPage: true });
 });
@@ -177,7 +191,7 @@ await check("캐스팅 미팅 기록 추가 (여러 줄 입력)", async () => {
 
 await check("선생님 수업 추가와 배우 배정", async () => {
   await admin.goto(`${BASE}/admin/users`);
-  await admin.getByRole("button", { name: "선생님 관리" }).click();
+  await admin.getByRole("tab", { name: "선생님 관리" }).click();
   const card = admin; // teacher 계정이 하나뿐이라 화면 전체에서 찾는다
   await card.getByRole("button", { name: "수업 관리 열기" }).click();
   await card.getByPlaceholder("예: 카메라연기").fill("E2E연기반");
@@ -194,33 +208,33 @@ await check("선생님 수업 추가와 배우 배정", async () => {
 await check("목록: 필터(성별), AI 검색, 리스트형 보기", async () => {
   await admin.goto(`${BASE}/`);
   await admin.getByRole("button", { name: /필터/ }).click();
-  await admin.locator(".filter-popup").locator(".field", { hasText: "성별" }).locator("select").selectOption("남자");
+  await admin.getByLabel("성별", { exact: true }).selectOption("남자");
   await admin.getByRole("button", { name: "적용" }).click();
   await admin.waitForURL(/gender=/);
   await admin.waitForLoadState("networkidle");
-  if (await admin.locator(".card-name", { hasText: "E2E배우" }).count()) throw new Error("남자 필터에 여자 배우가 보임");
+  if (await admin.getByTestId("actor-name").filter({ hasText: "E2E배우" }).count()) throw new Error("남자 필터에 여자 배우가 보임");
   await admin.getByRole("link", { name: /성별: 남자/ }).click();
   await admin.waitForLoadState("networkidle");
-  await admin.locator(".card-name", { hasText: "E2E배우" }).waitFor();
+  await admin.getByTestId("actor-name").filter({ hasText: "E2E배우" }).waitFor();
 
   await admin.getByPlaceholder("AI 검색 예: 헬스하는 남자 리스트").fill("승마하는 여자");
   await admin.getByRole("button", { name: "검색" }).click();
   await admin.getByText("AI 추천 검색 결과").waitFor();
-  await admin.locator(".card-name", { hasText: "E2E배우" }).waitFor();
-  await admin.getByRole("link", { name: "리스트형 보기" }).click();
-  await admin.locator(".actor-list-table td", { hasText: "E2E배우" }).waitFor();
+  await admin.getByTestId("actor-name").filter({ hasText: "E2E배우" }).waitFor();
+  await admin.getByRole("link", { name: "리스트형" }).click();
+  await admin.getByTestId("actor-table").locator("td", { hasText: "E2E배우" }).waitFor();
   await admin.screenshot({ path: SHOTS + "list-ai.png", fullPage: true });
 });
 
 await check("배우정보 수정 후 상세로 복귀 (검색 조건 유지)", async () => {
   await admin.goto(`${BASE}/?q=E2E`);
-  await admin.locator(".card", { hasText: "E2E배우" }).click();
+  await admin.getByTestId("actor-card").filter({ hasText: "E2E배우" }).click();
   await admin.getByRole("link", { name: "배우정보 수정" }).click();
   await field(admin, "학교").fill("한예종");
   await admin.getByRole("button", { name: "저장" }).click();
   await admin.waitForURL(/\/actors\/\d+\?q=E2E/);
   await admin.getByText("한예종").waitFor();
-  if ((await admin.locator(".detail-profile-chip", { hasText: "성별" }).innerText()).indexOf("여자") < 0) throw new Error("성별이 유지되지 않음");
+  if ((await admin.getByTestId("profile-gender").innerText()).indexOf("여자") < 0) throw new Error("성별이 유지되지 않음");
   await admin.getByRole("link", { name: "← 목록으로" }).click();
   await admin.waitForURL(`${BASE}/?q=E2E`);
 });
@@ -237,9 +251,8 @@ await check("출결: 번호 자동판별 + 피드백 저장 → 수업일지 기
   await row.getByPlaceholder(/발성 좋음/).fill("집중도 좋음");
   await admin.getByRole("button", { name: "출결 저장" }).click();
   await admin.getByText("출결이 저장되었습니다.").waitFor();
-  await admin.waitForLoadState("networkidle");
-  if ((await row.getByPlaceholder("1234").inputValue()) !== "9876") throw new Error("저장 후 입력 번호가 비어 있음");
-  if ((await row.locator("select").inputValue()) !== "출석") throw new Error("자동 출석 처리 안 됨");
+  await waitForValue(row.locator("select"), "출석", "자동 출석 처리 안 됨");
+  await waitForValue(row.getByPlaceholder("1234"), "9876", "저장 후 입력 번호가 비어 있음");
   await admin.screenshot({ path: SHOTS + "attendance.png", fullPage: true });
   await admin.goto(`${actorUrl}?tab=classlog`);
   await admin.getByText("[E2E연기반] 집중도 좋음").waitFor();
@@ -249,12 +262,13 @@ const teacher = await newPage("teacher");
 
 await check("teacher: 담당 배우만 보이고, 상세는 트레이닝 피드백 탭만", async () => {
   await login(teacher, "teache2e", "pass1234");
-  await teacher.locator(".card-name", { hasText: "E2E배우" }).waitFor();
-  const names = await teacher.locator(".card-name").allInnerTexts();
+  await teacher.getByTestId("actor-name").filter({ hasText: "E2E배우" }).waitFor();
+  const names = await teacher.getByTestId("actor-name").allInnerTexts();
   if (names.length !== 1) throw new Error(`보이는 배우 ${names.length}명`);
-  await teacher.locator(".card", { hasText: "E2E배우" }).click();
-  await teacher.locator(".tab-btn").first().waitFor();
-  const tabs = await teacher.locator(".tab-btn").allInnerTexts();
+  await teacher.getByTestId("actor-card").filter({ hasText: "E2E배우" }).click();
+  const tabNav = teacher.getByRole("navigation", { name: "배우 정보 탭" });
+  await tabNav.getByRole("link").first().waitFor();
+  const tabs = await tabNav.getByRole("link").allInnerTexts();
   if (tabs.join() !== "트레이닝 피드백") throw new Error(`탭: ${tabs}`);
   await teacher.getByText("[E2E연기반] 집중도 좋음").waitFor();
   if (await teacher.getByRole("link", { name: "배우정보 수정" }).count()) throw new Error("teacher에게 수정 버튼");
@@ -276,25 +290,28 @@ await check("teacher: 비밀번호 변경", async () => {
 });
 
 await check("로그아웃", async () => {
+  await teacher.getByRole("button", { name: /메뉴$/ }).click();
   await teacher.getByRole("button", { name: "로그아웃" }).click();
-  await teacher.getByText("보기 전용").waitFor();
+  await teacher.getByText("보기 전용", { exact: true }).waitFor();
 });
 
 await check("키오스크: 번호 입력 → 출석, 다른 화면 이동 차단, 종료", async () => {
   await admin.goto(`${BASE}/attendance/kiosk`);
   await admin.getByText("출결번호를 입력해주세요.").waitFor();
-  for (const d of "9876") await admin.locator(".kiosk-key", { hasText: new RegExp(`^${d}$`) }).click();
+  for (const d of "9876") await admin.getByRole("button", { name: d, exact: true }).click();
   await admin.getByText(/E2E배우 (출석 완료|이미 출석 처리되었습니다.)/).waitFor();
   await admin.screenshot({ path: SHOTS + "kiosk.png", fullPage: true });
   await admin.goto(`${BASE}/admin/users`);
   await admin.waitForURL(`${BASE}/attendance/kiosk`, { timeout: 5000 });
   await admin.getByRole("button", { name: "종료" }).click();
+  await admin.getByRole("dialog").getByRole("button", { name: "종료" }).click();
   await admin.waitForURL(`${BASE}/attendance`);
 });
 
 await check("배우 삭제 (admin)", async () => {
   await admin.goto(actorUrl);
   await admin.getByRole("button", { name: "배우 삭제" }).click();
+  await admin.getByRole("dialog").getByRole("button", { name: "삭제" }).click();
   await admin.waitForURL(`${BASE}/`);
   await admin.goto(actorUrl);
   await admin.getByText("배우를 찾을 수 없습니다.").waitFor();

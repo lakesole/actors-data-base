@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import type { Role } from "../features/auth/types";
+import { Card, EmptyState } from "../shared/components/Card";
 import { Loading } from "../shared/components/Message";
 import { useAuth } from "./AuthContext";
 
@@ -23,7 +24,7 @@ export function RequireRole({ roles, children }: Props) {
   }
 
   if (roles && !roles.includes(user.role)) {
-    return <p className="muted">이 화면을 볼 권한이 없습니다.</p>;
+    return <Card><EmptyState>이 화면을 볼 권한이 없습니다.</EmptyState></Card>;
   }
 
   return <>{children}</>;

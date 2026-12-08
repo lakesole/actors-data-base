@@ -1,0 +1,71 @@
+/*
+ * 디자인 토큰. 색, 간격, 라운드는 이 변수만 쓴다. (docs/DESIGN_PLAN.md 2장)
+ * 레퍼런스 색감: 흰색, #F5F5F7, 검정. 채도 있는 색은 상태 점과 에러에만 쓴다.
+ */
+:root {
+  /* 색 */
+  --point: #f5f5f7;          /* 포인트 색: 페이지 배경, 카드 안 패널, 칩, 표 머리글. 면으로만 쓰고 글자/테두리에는 쓰지 않는다 */
+  --point-hover: #ececef;
+  --surface: #ffffff;        /* 카드 */
+  --surface-dark: #1d1d1f;   /* 검정 위젯 카드, 검정 알약 버튼 */
+  --surface-dark-hover: #3a3a3c;
+
+  --ink: #1d1d1f;            /* 제목, 본문 */
+  --ink-2: #68686d;          /* 보조 텍스트. 흰 5.5 / #F5F5F7 5.1 / hover 4.7 :1 */
+  --ink-3: #86868b;          /* 플레이스홀더, 비활성 (흰 3.6:1). 본문에는 쓰지 않는다 */
+  --ink-on-dark: #ffffff;
+  --ink-on-dark-2: rgba(255, 255, 255, 0.62);
+
+  --line: #e5e5ea;
+  --line-strong: #d2d2d7;
+
+  --danger: #c62f2f;         /* 흰 5.5 / 연빨강 4.8 :1 */
+  --danger-soft: #fdeeee;
+  --status-on: #1a7a43;      /* 활동중, 출석. #F5F5F7 위 4.9:1 */
+  --status-warn: #9a5b00;    /* 지각, 보강. #F5F5F7 위 5.0:1 */
+  --status-off: #68686d;     /* 계약만료, 미체크 */
+
+  /* 라운드 */
+  --r-card: 28px;
+  --r-panel: 20px;
+  --r-widget: 22px;
+  --r-media: 18px;
+  --r-control: 12px;
+  --r-pill: 999px;
+
+  /* 간격 (4px 단위) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* 그림자: 카드는 거의 보이지 않을 정도만 */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.04);
+  --shadow-pop: 0 12px 40px rgba(0, 0, 0, 0.14);
+
+  /* 글자 */
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
+  --fs-display: 32px;
+  --fs-title: 22px;
+  --fs-body: 15px;
+  --fs-small: 13px;
+  --fs-tiny: 12px;
+  --tracking-tight: -0.02em;
+
+  /* 레이아웃 */
+  --content-max: 1440px;
+  --topbar-h: 64px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --r-card: 20px;
+    --r-panel: 16px;
+    --fs-display: 26px;
+    --fs-title: 19px;
+  }
+}

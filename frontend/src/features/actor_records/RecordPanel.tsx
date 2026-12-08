@@ -1,19 +1,23 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useAuth } from "../../app/AuthContext";
+import { Button } from "../../shared/components/Button";
+import { Card, EmptyState } from "../../shared/components/Card";
+import { useConfirm } from "../../shared/components/ConfirmDialog";
 import { Loading, Message } from "../../shared/components/Message";
 import { useAsync } from "../../shared/hooks/useAsync";
 import { recordsApi } from "./api";
+import styles from "./records.module.css";
 import type { RecordType } from "./types";
 
 /** 배우 상세 화면의 기록 탭 내용 (목록 + 추가/수정/삭제) */
 export function RecordPanel({ actorId, type }: { actorId: number; type: RecordType }) {
   const { user, hasRole } = useAuth();
+  const confirm = useConfirm();
   const { data, error, loading, reload } = useAsync(() => recordsApi.list(actorId, type.path), [actorId, type.path]);
   const [actionError, setActionError] = useState("");
 
-  async function onDelete(id: number) {
-    if (!window.confirm("이 항목을 삭제할까요?")) return;
+  async function onDelete(id: number, date: string) {
+    if (!(await confirm(`${date} 기록을 삭제할까요?`, { title: `${type.formTitle} 삭제`, confirmLabel: "삭제", danger: true }))) return;
     setActionError("");
     try {
       await recordsApi.remove(actorId, type.path, id);
@@ -26,34 +30,29 @@ export function RecordPanel({ actorId, type }: { actorId: number; type: RecordTy
   const base = `/actors/${actorId}/records/${type.path}`;
 
   return (
-    <div className="panel-card">
-      <div className="tab-top">
-        <div className="panel-title">{type.panelTitle}</div>
-        {user && <Link className="btn primary" to={`${base}/new`}>+ 추가</Link>}
-      </div>
-
+    <Card
+      title={type.panelTitle}
+      subtitle={data ? <><strong>{data.length}건</strong> · 최근 날짜순</> : undefined}
+      actions={user && <Button to={`${base}/new`} variant="ink" size="sm">+ 추가</Button>}
+    >
       <Message error={error || actionError} />
       {loading && !data && <Loading />}
 
       {data && data.length > 0 && (
-        <div className="items">
+        <ul className={styles.items}>
           {data.map((it) => (
-            <div className="item" key={it.id}>
-              <div className="item-main">
-                <div className="item-date">{it.date}</div>
-                <div className="item-text">{it.content}</div>
+            <li className={styles.item} key={it.id}>
+              <time className={styles.date} dateTime={it.date}>{it.date}</time>
+              <p className={styles.content}>{it.content}</p>
+              <div className={styles.actions}>
+                {user && <Button to={`${base}/${it.id}/edit`} variant="ghost" size="sm">수정</Button>}
+                {hasRole("admin", "staff") && <Button variant="danger" size="sm" onClick={() => onDelete(it.id, it.date)}>삭제</Button>}
               </div>
-              <div className="item-actions">
-                {user && <Link className="btn sm" to={`${base}/${it.id}/edit`}>수정</Link>}
-                {hasRole("admin", "staff") && (
-                  <button className="btn sm danger" type="button" onClick={() => onDelete(it.id)}>삭제</button>
-                )}
-              </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-      {data && data.length === 0 && <p className="muted">{type.emptyText}</p>}
-    </div>
+      {data && data.length === 0 && <EmptyState>{type.emptyText}</EmptyState>}
+    </Card>
   );
 }

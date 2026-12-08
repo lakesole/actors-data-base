@@ -1,0 +1,124 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  user-select: none;
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.block {
+  width: 100%;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+/* 크기 */
+.sm {
+  min-height: 32px;
+  padding: 0 var(--s-3);
+  font-size: var(--fs-small);
+}
+
+.md {
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  font-size: 14px;
+}
+
+.lg {
+  min-height: 48px;
+  padding: 0 var(--s-5);
+  font-size: var(--fs-body);
+}
+
+/* 배지: 오른쪽 안쪽 알약 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  margin-right: calc(var(--s-1) * -2);
+  padding: 0 var(--s-2);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-tiny);
+  font-weight: 700;
+}
+
+.sm .badge {
+  min-height: 20px;
+  margin-right: calc(var(--s-1) * -1.5);
+}
+
+/* 검정 알약: 주요 행동 */
+.ink {
+  color: var(--ink-on-dark);
+  background: var(--surface-dark);
+}
+
+.ink:hover:not(:disabled) {
+  background: var(--surface-dark-hover);
+}
+
+.ink .badge {
+  color: var(--ink);
+  background: var(--point);
+}
+
+/* 회색 알약: 보조 행동 */
+.soft {
+  color: var(--ink);
+  background: var(--point);
+}
+
+.soft:hover:not(:disabled) {
+  background: var(--point-hover);
+}
+
+.soft .badge {
+  color: var(--ink-on-dark);
+  background: var(--surface-dark);
+}
+
+/* 테두리만 */
+.ghost {
+  color: var(--ink);
+  background: transparent;
+  border-color: var(--line);
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--point);
+}
+
+.ghost .badge {
+  background: var(--point);
+}
+
+/* 삭제 */
+.danger {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.danger:hover:not(:disabled) {
+  color: var(--ink-on-dark);
+  background: var(--danger);
+}

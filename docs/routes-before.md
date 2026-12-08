@@ -61,7 +61,7 @@
 
 ## 공통 동작
 
-- **세션**: `damactors_session` 쿠키, 7일, SameSite=Lax. 비활성화된 계정은 다음 요청에서 세션이 지워진다.
+- **세션**: `actors_session` 쿠키, 7일, SameSite=Lax. 비활성화된 계정은 다음 요청에서 세션이 지워진다.
 - **키오스크 미들웨어**: 세션의 `kiosk_mode`가 켜져 있으면 `/static`, `/login`, `/logout`, `/attendance/kiosk*` 외의 경로는 303 `/attendance/kiosk`로 보낸다. `/`, `/attendance`, `/login`, `/logout`에 들어오면 키오스크 모드가 꺼진다.
 - **403 "로그인이 필요합니다."**: Accept 헤더에 `text/html` 또는 `*/*`가 있으면 `alert()` 후 `history.back()` 하는 HTML(200)을 반환한다.
 - **그 외 HTTPException**: 예외 핸들러가 다시 raise하기 때문에 **500**이 된다 (`docs/found-issues.md` #1).

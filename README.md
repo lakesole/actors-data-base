@@ -77,5 +77,6 @@ backend/.venv/bin/python scripts/seed_sample_data.py
 
 - `backend/app/core/`에 설정, DB, 인증과 파일 처리 코드가 있습니다. 기능별 코드는 `backend/app/features/`에서 API, 서비스, 저장소로 나뉩니다.
 - `frontend/src/app/`에 라우팅과 레이아웃, `frontend/src/features/`에 기능별 화면, `frontend/src/shared/`에 API 클라이언트와 공용 UI가 있습니다.
+- 공용 UI는 개발 서버의 [컴포넌트 미리보기](http://localhost:5173/dev/ui)에서 확인할 수 있습니다. 스타일에는 CSS Modules와 [디자인 토큰](frontend/src/shared/styles/tokens.css)을 사용합니다.
 
 [리팩터링 기록](docs/REFACTOR_PROMPT.md) · [디자인 시스템 문서](docs/DESIGN_PLAN.md) · [기존 업로드 경로 이전 스크립트](scripts/migrate_uploads_to_media.py)

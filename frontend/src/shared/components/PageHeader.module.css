@@ -1,0 +1,52 @@
+.header {
+  margin-bottom: var(--s-5);
+}
+
+.back {
+  display: inline-flex;
+  margin-bottom: var(--s-3);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.headings {
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--fs-display);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.2;
+}
+
+/* 두 톤: 기본은 회색, <strong>만 검정 */
+.subtitle {
+  margin-top: var(--s-2);
+  font-size: var(--fs-body);
+  color: var(--ink-2);
+}
+
+.subtitle strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
