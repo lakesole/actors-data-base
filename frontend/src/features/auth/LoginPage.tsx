@@ -34,7 +34,7 @@ export function LoginPage() {
       <div className={styles.card}>
         <span className={styles.icon} aria-hidden="true">D</span>
         <h1 className={styles.title}>로그인</h1>
-        <p className={styles.subtitle}>Damactors 배우 DB · 내부 전용</p>
+        <p className={styles.subtitle}>Actors 배우 DB · 내부 전용</p>
 
         <form className={styles.form} onSubmit={onSubmit}>
           <Message error={error} />

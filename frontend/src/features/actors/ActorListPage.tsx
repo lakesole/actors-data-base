@@ -64,7 +64,7 @@ export function ActorListPage() {
     <>
       <PageHeader
         title="소속 배우"
-        subtitle={<>현재 조건 <strong>{data?.total_count ?? 0}명</strong> · Damactors 내부 전용</>}
+        subtitle={<>현재 조건 <strong>{data?.total_count ?? 0}명</strong> · Actors 내부 전용</>}
         actions={hasRole("admin", "staff") && <Button to="/actors/new" variant="ink">+ 배우 추가</Button>}
       />
 

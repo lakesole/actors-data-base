@@ -103,7 +103,7 @@ def make_compcard(name: str, index: int, as_pdf: bool) -> UploadFile:
     d = ImageDraw.Draw(img)
     d.rectangle((0, 0, 480, 800), fill=COLORS[index % len(COLORS)])
     d.text((540, 120), name, fill="black", font=_font(80))
-    d.text((540, 260), "DAMACTORS ENT", fill="#666666", font=_font(40))
+    d.text((540, 260), "ACTORS ENT", fill="#666666", font=_font(40))
     d.text((540, 340), "COMP CARD", fill="#999999", font=_font(36))
     buf = io.BytesIO()
     if as_pdf:

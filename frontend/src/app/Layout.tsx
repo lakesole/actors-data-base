@@ -53,9 +53,9 @@ export function Layout() {
       <a className={styles.skip} href="#main">본문으로 건너뛰기</a>
       <header className={styles.topbar}>
         <div className={styles.inner}>
-          <Link className={styles.brand} to="/" aria-label="Damactors 배우 DB 처음으로">
+          <Link className={styles.brand} to="/" aria-label="Actors 배우 DB 처음으로">
             <span className={styles.logo} aria-hidden="true">D</span>
-            <span className={styles.brandName}>Damactors</span>
+            <span className={styles.brandName}>Actors</span>
             <span className={styles.brandSub}>배우 DB</span>
           </Link>
 

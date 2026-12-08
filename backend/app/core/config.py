@@ -24,7 +24,7 @@ if not SECRET_KEY:
     SECRET_KEY = secrets.token_hex(32)
     print("경고: SECRET_KEY 환경변수가 없어 임시 키를 사용합니다. 재시작하면 모든 로그인이 풀립니다.")
 
-SESSION_COOKIE_NAME = "damactors_session"
+SESSION_COOKIE_NAME = "actors_session"
 SESSION_MAX_AGE = 60 * 60 * 24 * 7  # 7일
 SESSION_HTTPS_ONLY = os.getenv("SESSION_HTTPS_ONLY", "false").lower() == "true"
 
